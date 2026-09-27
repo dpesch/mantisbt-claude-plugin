@@ -19,7 +19,7 @@ A [Claude Code](https://claude.com/product/claude-code) plugin that integrates t
 
 - A MantisBT instance with the REST API enabled
 - A MantisBT API token (**MantisBT → Profile → API Tokens**)
-- Node.js / `npx` available on the machine running Claude Code (used to launch the MCP server)
+- Node.js 22 or newer with `npx` on the machine running Claude Code (used to launch the MCP server; older versions are end-of-life and no longer tested by the MCP server)
 
 ## Installation
 
