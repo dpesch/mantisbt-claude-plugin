@@ -5,6 +5,15 @@ All notable changes to this plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.14.0] - 2026-09-27
+
+Follows the MCP server releases v1.13.0 and v1.14.0. v1.13.0 adds tools to create, update, release, and delete project versions; v1.14.0 raises the minimum Node.js version to 22 and updates dependencies (including all `npm audit` advisories).
+
+### Changed
+- Pinned MantisBT MCP server to v1.14.0
+- Requirements in both READMEs (EN/DE) now state Node.js 22 or newer, matching the MCP server's new `engines` minimum — npm only warns on older versions, so the requirement is spelled out explicitly
+- The new version write tools are intentionally not added to the read-only `mantis-researcher` agent
+
 ## [1.12.0+ci.2] - 2026-08-28
 
 No change to the pinned MCP server, so this ships as a build-metadata release rather than a new base version. See [DEVELOPMENT.md](DEVELOPMENT.md#versioning) for what the `+ci.N` suffix means.
