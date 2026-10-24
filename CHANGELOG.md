@@ -5,6 +5,13 @@ All notable changes to this plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.14.1] - 2026-10-24
+
+Follows the MCP server release v1.14.1, a bugfix release for the optional semantic search: the startup sync now only re-embeds changed issues instead of the whole index, concurrent server processes no longer overwrite each other's index (lock file `sync.lock`), and the embedding model is unloaded after 10 minutes idle (previously about 0.9 GB RAM per client session).
+
+### Changed
+- Pinned MantisBT MCP server to v1.14.1
+
 ## [1.14.0] - 2026-09-27
 
 Follows the MCP server releases v1.13.0 and v1.14.0. v1.13.0 adds tools to create, update, release, and delete project versions; v1.14.0 raises the minimum Node.js version to 22 and updates dependencies (including all `npm audit` advisories).
