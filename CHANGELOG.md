@@ -5,6 +5,18 @@ All notable changes to this plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.15.0] - 2026-11-01
+
+Follows the MCP server release v1.15.0, which consolidates the tool surface: new tools `get_project`, `get_issue_schema`, and `get_version`, batch fetching via `get_issue` with `ids`, `list_issues` with `group_by`, `get_metadata` with `detail`/`refresh`/`search_index`, and monitor handling and note editing in `update_issue`. About 20 older tools are deprecated and will be removed in server v2.0.0, so the plugin's skills and agent now use their replacements.
+
+### Changed
+- Pinned MantisBT MCP server to v1.15.0
+- `mantis-researcher` agent: tool allowlist switched to the replacement tools (`get_project`, `get_issue_schema`, `get_version` added; the deprecated `get_issues`, `list_notes`, `list_issue_files`, `get_project_categories`, `get_project_users`, `get_project_versions`, `find_project_member`, `get_metadata_full`, `get_issue_fields`, `get_issue_enums`, `get_search_index_status` removed); instructions cover `group_by` counts and `"truncated": true` results
+- `research` skill: batch fetching, notes, and attachments via `get_issue` (`ids`, `select: "notes"` / `"attachments"`), project metadata via `get_project`, counting questions via `list_issues` with `group_by`
+- `create` skill: categories and versions in a single `get_project` call, enum values via `get_issue_schema`
+- `setup` skill: detects semantic search via the `search_index` block of `get_metadata` instead of `get_search_index_status`, and points at `MANTIS_TOOLSETS` when the `search` group is missing
+- `sync` skill: refresh via `get_metadata(refresh: true)`, full dump via `get_metadata(detail: "full")`, index status from `get_metadata`
+
 ## [1.14.1] - 2026-10-24
 
 Follows the MCP server release v1.14.1, a bugfix release for the optional semantic search: the startup sync now only re-embeds changed issues instead of the whole index, concurrent server processes no longer overwrite each other's index (lock file `sync.lock`), and the embedding model is unloaded after 10 minutes idle (previously about 0.9 GB RAM per client session).
