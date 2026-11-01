@@ -14,17 +14,16 @@ Call `mcp__mantisbt__get_metadata()` and present the summary it returns (project
 ## `--force` — refresh
 
 1. If `rebuild_search_index` is available, call it to refresh the search index too.
-2. Call `mcp__mantisbt__sync_metadata()` to force a cache refresh.
-3. Call `get_metadata()` again and show the updated summary.
+2. Call `mcp__mantisbt__get_metadata(refresh: true)` — it re-fetches all metadata from MantisBT first and returns the updated summary in the same call. Show that summary.
 
 ## `--info` — status only, no refresh
 
 1. Call `get_metadata()` and show the summary (no refresh).
-2. Call `mcp__mantisbt__get_search_index_status()` if available and report index size and last rebuild time.
+2. If the response contains a `search_index` block (only when semantic search is enabled), report index size (`indexed` of `total`) and the last sync time (`last_synced_at`).
 3. If the server exposes MCP resources, mention them as no-tool-call shortcuts for common lookups: `mantis://me`, `mantis://projects`, `mantis://projects/{id}`, `mantis://enums`.
 
 ## Notes
 
 - The MCP server manages its own TTL-based cache automatically; this skill is for on-demand visibility and manual refresh after MantisBT-side changes (new projects, categories, versions, or users).
-- For the full raw metadata dump (all projects/users/categories at once, a large response), use `mcp__mantisbt__get_metadata_full()` via the `mantis-researcher` agent rather than inline.
+- For the full raw metadata dump (all projects/users/categories at once, a large response), use `mcp__mantisbt__get_metadata(detail: "full")` via the `mantis-researcher` agent rather than inline.
 - To keep the cache fresh automatically on a schedule, this skill can be invoked periodically (e.g. via a recurring task) with `--force`.

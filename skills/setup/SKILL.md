@@ -8,10 +8,10 @@ Semantic search is a feature of the underlying `mantisbt-mcp-server`, not of thi
 
 ## 1. Check the current state first
 
-Try `mcp__mantisbt__get_search_index_status()`.
+Call `mcp__mantisbt__get_metadata()` and look for the `search_index` block in the response.
 
-- **Succeeds** → semantic search is already enabled. Report the indexed/total issue count and last sync time. Skip straight to section 3 (status & rebuild) unless the user asked for setup help specifically.
-- **Fails / tool not available** → semantic search is disabled (or the server predates this feature). Continue with section 2.
+- **`search_index` present** → semantic search is already enabled. Report the indexed/total issue count (`indexed`, `total`, `percent`) and the last sync time (`last_synced_at`). Skip straight to section 3 (status & rebuild) unless the user asked for setup help specifically.
+- **`search_index` missing** → semantic search is disabled. Continue with section 2. If the user says `MANTIS_SEARCH_ENABLED=true` is already set, check whether `MANTIS_TOOLSETS` is set without the `search` group — that keeps the search module from starting at all.
 
 If `--status` was passed, stop here after reporting — don't offer setup guidance unless the user asks.
 
@@ -32,11 +32,11 @@ Mention the other optional variables only if the user needs to change a default:
 
 Note that the embedding model (~80 MB) downloads once on first use and everything then runs fully offline — no external API calls, no API key.
 
-After the user confirms they've set the variable(s) and restarted, re-run `get_search_index_status()` to confirm it's now active, then continue with section 3.
+After the user confirms they've set the variable(s) and restarted, re-run `get_metadata()` to confirm the `search_index` block now appears, then continue with section 3.
 
 ## 3. Status & rebuild
 
-Report what `get_search_index_status()` returned (indexed count vs. total, last sync). Issues are indexed incrementally on every server start, so the index is normally current without any action.
+Report what the `search_index` block of `get_metadata()` contains (indexed count vs. total, last sync). Issues are indexed incrementally on every server start, so the index is normally current without any action.
 
 Only offer a full rebuild (`rebuild_search_index(full: true)`) if the user asks for one or the status looks clearly stale/inconsistent — confirm with **AskUserQuestion** first, since a full rebuild re-embeds every issue and can take a while on larger instances. A plain `rebuild_search_index()` (incremental) is safe to run without confirmation.
 

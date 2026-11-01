@@ -4,7 +4,7 @@ description: Create a new MantisBT issue with proper structure. Use when the use
 
 Guide the user through creating a well-structured MantisBT issue using `create_issue`.
 
-**Before calling `create_issue`**, gather the following. Use `get_issue_fields` to discover valid `select` field names, and the `mantis://enums` resource (fall back to `get_issue_enums` if the resource isn't available) to discover the valid severity, priority, status, and reproducibility values — these are configurable and may be localized per instance, so don't assume fixed values.
+**Before calling `create_issue`**, gather the following. Use the `mantis://enums` resource (fall back to `get_issue_schema` if the resource isn't available) to discover the valid severity, priority, status, and reproducibility values — these are configurable and may be localized per instance, so don't assume fixed values. `create_issue` expects the canonical English names (e.g. `minor`, `major`, `normal`, `high`), not the localized labels.
 
 Required fields:
 - **Project** — use `list_projects` (or the `mantis://projects` resource) to show available projects, then ask the user to pick one
@@ -12,10 +12,10 @@ Required fields:
 - **Description** — steps to reproduce (for bugs) or the full requirement (for features); this is a required field, at least one character
 
 Optional but important:
-- **Category** — use `get_project_categories` to list valid categories
+- **Category** — use `get_project` with `include: ["categories", "versions"]` to list valid categories (and, in the same call, the versions for the next two fields)
 - **Severity** — ask for bugs; use the enum values discovered above
 - **Priority** — suggest a value based on severity and context, but let the user confirm or override it rather than hard-coding a mapping
-- **Version** — affected version; use `get_project_versions` to list options
+- **Version** — affected version; pick from the versions returned by `get_project` above
 - **Target version** / **fixed-in version** — if the user mentions a release target
 - **Steps to reproduce** / **additional information** / **reproducibility** — for bug reports, pass these as their own fields rather than folding them into the description
 - **Custom fields** — pass via the `custom_fields` parameter (`[{field: {id|name}, value}]`) if the project defines any and the user mentions relevant values
