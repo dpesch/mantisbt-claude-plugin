@@ -6,14 +6,14 @@ Ein [Claude Code](https://claude.com/product/claude-code)-Plugin, das den [Manti
 
 ## Inhalt
 
-- **MCP-Server** — startet `@dpesch/mantisbt-mcp-server` per `npx` und verbindet sich mit der REST-API deiner MantisBT-Instanz
+- **MCP-Server** – startet `@dpesch/mantisbt-mcp-server` per `npx` und verbindet sich mit der REST-API deiner MantisBT-Instanz
 - **Skills**
-  - `/mantisbt:research` — Recherche zu Issues, Bugs und Projekt-Historie (nur lesend)
-  - `/mantisbt:create` — geführtes Anlegen eines neuen Tickets (Bug, Feature, Task)
-  - `/mantisbt:sync` — Status des MantisBT-Metadaten-Caches prüfen oder aktualisieren
-  - `/mantisbt:setup` — geführte Einrichtung, Status-Check und Troubleshooting für die optionale semantische Suche
+  - `/mantisbt:research` – Recherche zu Issues, Bugs und Projekt-Historie (nur lesend)
+  - `/mantisbt:create` – geführtes Anlegen eines neuen Tickets (Bug, Feature, Task)
+  - `/mantisbt:sync` – Status des MantisBT-Metadaten-Caches prüfen oder aktualisieren
+  - `/mantisbt:setup` – geführte Einrichtung, Status-Check und Troubleshooting für die optionale semantische Suche
 - **Agent**
-  - `mantis-researcher` — ein read-only Sub-Agent für token-intensive Recherchen (Bulk-Abfragen, projektübergreifende Suchen, große Ergebnismengen), isoliert vom Hauptkontext
+  - `mantis-researcher` – ein read-only Sub-Agent für token-intensive Recherchen (Bulk-Abfragen, projektübergreifende Suchen, große Ergebnismengen), isoliert vom Hauptkontext
 
 ## Voraussetzungen
 
@@ -49,7 +49,7 @@ Der MCP-Server erkennt die `index.php`-Endung und leitet alle Anfragen darüber 
 
 ## Optional: lokale semantische Suche
 
-Der zugrunde liegende MCP-Server kann optional einen lokalen, offline laufenden semantischen Such-Index über deine MantisBT-Tickets aufbauen, damit `/mantisbt:research` Anfragen in natürlicher Sprache beantworten kann (z.B. »Login schlägt nach Passwort-Reset fehl«) statt sich auf exakte Stichwort-Treffer zu verlassen. Das Embedding-Modell (~80 MB) wird bei der ersten Nutzung einmalig heruntergeladen und läuft danach vollständig offline — ohne externe API-Aufrufe.
+Der zugrunde liegende MCP-Server kann optional einen lokalen, offline laufenden semantischen Such-Index über deine MantisBT-Tickets aufbauen, damit `/mantisbt:research` Anfragen in natürlicher Sprache beantworten kann (z.B. »Login schlägt nach Passwort-Reset fehl«) statt sich auf exakte Stichwort-Treffer zu verlassen. Das Embedding-Modell (~80 MB) wird bei der ersten Nutzung einmalig heruntergeladen und läuft danach vollständig offline – ohne externe API-Aufrufe.
 
 Standardmäßig ist die Funktion deaktiviert. Zum Aktivieren müssen folgende Umgebungsvariablen für den Prozess gesetzt werden, der Claude Code startet (sie sind nicht Teil der `userConfig` dieses Plugins, da sie den MCP-Server selbst konfigurieren):
 
@@ -61,7 +61,18 @@ Standardmäßig ist die Funktion deaktiviert. Zum Aktivieren müssen folgende Um
 | `MANTIS_SEARCH_MODEL` | `Xenova/paraphrase-multilingual-MiniLM-L12-v2` | Name des Embedding-Modells |
 | `MANTIS_SEARCH_THREADS` | `1` | Anzahl ONNX-Threads bei der Indexierung |
 
-Details siehe [README des MantisBT-MCP-Servers](https://codeberg.org/dpesch/mantisbt-mcp-server), oder einfach `/mantisbt:setup` ausführen — der Skill prüft, ob die semantische Suche aktiv ist, und führt bei Bedarf durch die Aktivierung.
+Details siehe [README des MantisBT-MCP-Servers](https://codeberg.org/dpesch/mantisbt-mcp-server), oder einfach `/mantisbt:setup` ausführen – der Skill prüft, ob die semantische Suche aktiv ist, und führt bei Bedarf durch die Aktivierung.
+
+## Optional: angebotene Tools einschränken
+
+Seit v1.15.0 kann der MCP-Server weniger Tools anbieten – das hält den Kontext des Modells kürzer und kann destruktive Operationen ausschließen. Wie die Such-Variablen sind das Umgebungsvariablen für den Prozess, der Claude Code startet, nicht Teil der `userConfig` des Plugins:
+
+| Variable | Standard | Funktion |
+|---|---|---|
+| `MANTIS_TOOLSETS` | alle Gruppen | Kommagetrennte Liste der angebotenen Tool-Gruppen: `issues`, `notes`, `links`, `files`, `projects`, `versions`, `meta`, `search` |
+| `MANTIS_DISABLE_DESTRUCTIVE` | `false` | Auf `true` setzen, um alle Lösch-Tools auszublenden (`delete_issue`, `delete_note`, `delete_version`, `remove_relationship`, `remove_monitor`) |
+
+`MANTIS_DISABLE_DESTRUCTIVE=true` ist mit allen Skills dieses Plugins unproblematisch, denn keiner davon löscht etwas. Wer `MANTIS_TOOLSETS` setzt, sollte mindestens `issues,projects,meta` behalten – darauf bauen die Skills und der Agent `mantis-researcher` auf; `links` ergänzen für Tag-Abfragen, `search` für die semantische Suche. Ausgeblendete Tools antworten mit »Tool … not found«. Die vollständige Zuordnung von Gruppen zu Tools steht im [README des MantisBT-MCP-Servers](https://codeberg.org/dpesch/mantisbt-mcp-server#limit-the-offered-tools).
 
 ## Verwendung
 
@@ -72,15 +83,15 @@ Details siehe [README des MantisBT-MCP-Servers](https://codeberg.org/dpesch/mant
 /mantisbt:setup
 ```
 
-Du kannst dein Anliegen auch einfach in natürlicher Sprache formulieren ("zeig offene P1-Bugs in Projekt X", "lege einen Feature-Wunsch für Dark Mode an") — der passende Skill wird anhand des Kontexts automatisch ausgelöst.
+Du kannst dein Anliegen auch einfach in natürlicher Sprache formulieren (»zeig offene P1-Bugs in Projekt X«, »lege einen Feature-Wunsch für Dark Mode an«) – der passende Skill wird anhand des Kontexts automatisch ausgelöst.
 
 ## Versionierung
 
-Die Plugin-Version (`.claude-plugin/plugin.json`) ist unabhängig von der in `.mcp.json` gepinnten Version des MantisBT-MCP-Servers. Versionierungsregeln und der Release-Prozess sind in [DEVELOPMENT.md](DEVELOPMENT.md) beschrieben (auf Englisch).
+Die Plugin-Version (`.claude-plugin/plugin.json`) folgt der in `.mcp.json` gepinnten Version des MantisBT-MCP-Servers – Plugin v1.15.0 bringt MCP-Server v1.15.0 mit. Releases, die den Pin nicht ändern, tragen stattdessen ein Build-Metadaten-Suffix (z.B. `1.15.0+ci.1`). Die vollständigen Regeln und der Release-Prozess sind in [DEVELOPMENT.md](DEVELOPMENT.md#versioning) beschrieben (auf Englisch).
 
 ## Datenschutz
 
-Dieses Plugin hat kein eigenes Backend — siehe [PRIVACY.md](PRIVACY.md) (Englisch) für Details, welche Daten es verarbeitet und wie.
+Dieses Plugin hat kein eigenes Backend – siehe [PRIVACY.md](PRIVACY.md) (Englisch) für Details, welche Daten es verarbeitet und wie.
 
 ## Lizenz
 

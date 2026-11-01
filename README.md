@@ -63,6 +63,17 @@ It's disabled by default. To enable it, set these environment variables for the 
 
 See the [MantisBT MCP Server README](https://codeberg.org/dpesch/mantisbt-mcp-server) for details, or just run `/mantisbt:setup` — it checks whether semantic search is active and walks you through enabling it if not.
 
+## Optional: limit the offered tools
+
+Since v1.15.0 the MCP server can offer fewer tools — this keeps the model's context shorter and can rule out destructive operations. Like the search variables, these are environment variables for the process launching Claude Code, not part of the plugin's `userConfig`:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `MANTIS_TOOLSETS` | all groups | Comma-separated list of tool groups to offer: `issues`, `notes`, `links`, `files`, `projects`, `versions`, `meta`, `search` |
+| `MANTIS_DISABLE_DESTRUCTIVE` | `false` | Set to `true` to hide every delete/remove tool (`delete_issue`, `delete_note`, `delete_version`, `remove_relationship`, `remove_monitor`) |
+
+`MANTIS_DISABLE_DESTRUCTIVE=true` is safe with every skill in this plugin, since none of them deletes anything. If you set `MANTIS_TOOLSETS`, keep at least `issues,projects,meta` — the skills and the `mantis-researcher` agent rely on them; add `links` for tag lookups and `search` for semantic search. Hidden tools answer with "Tool … not found". See the [MantisBT MCP Server README](https://codeberg.org/dpesch/mantisbt-mcp-server#limit-the-offered-tools) for the full group-to-tool mapping.
+
 ## Usage
 
 ```
@@ -76,7 +87,7 @@ You can also just describe what you need in natural language ("find open P1 bugs
 
 ## Versioning
 
-The plugin version (`.claude-plugin/plugin.json`) is independent of the MantisBT MCP server version pinned in `.mcp.json`. See [DEVELOPMENT.md](DEVELOPMENT.md) for versioning rules and the release process.
+The plugin version (`.claude-plugin/plugin.json`) mirrors the MantisBT MCP server version pinned in `.mcp.json` — plugin v1.15.0 ships MCP server v1.15.0. Releases that don't change the pin carry a build-metadata suffix instead (e.g. `1.15.0+ci.1`). See [DEVELOPMENT.md](DEVELOPMENT.md#versioning) for the full rules and the release process.
 
 ## Privacy
 

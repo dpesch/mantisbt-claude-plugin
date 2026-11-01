@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 Follows the MCP server release v1.15.0, which consolidates the tool surface: new tools `get_project`, `get_issue_schema`, and `get_version`, batch fetching via `get_issue` with `ids`, `list_issues` with `group_by`, `get_metadata` with `detail`/`refresh`/`search_index`, and monitor handling and note editing in `update_issue`. About 20 older tools are deprecated and will be removed in server v2.0.0, so the plugin's skills and agent now use their replacements.
 
+### Added
+- Both READMEs (EN/DE) document the new MCP server variables `MANTIS_TOOLSETS` and `MANTIS_DISABLE_DESTRUCTIVE`, including the minimum groups the plugin's skills and agent need (`issues,projects,meta`)
+
 ### Changed
 - Pinned MantisBT MCP server to v1.15.0
 - `mantis-researcher` agent: tool allowlist switched to the replacement tools (`get_project`, `get_issue_schema`, `get_version` added; the deprecated `get_issues`, `list_notes`, `list_issue_files`, `get_project_categories`, `get_project_users`, `get_project_versions`, `find_project_member`, `get_metadata_full`, `get_issue_fields`, `get_issue_enums`, `get_search_index_status` removed); instructions cover `group_by` counts and `"truncated": true` results
@@ -16,6 +19,9 @@ Follows the MCP server release v1.15.0, which consolidates the tool surface: new
 - `create` skill: categories and versions in a single `get_project` call, enum values via `get_issue_schema`
 - `setup` skill: detects semantic search via the `search_index` block of `get_metadata` instead of `get_search_index_status`, and points at `MANTIS_TOOLSETS` when the `search` group is missing
 - `sync` skill: refresh via `get_metadata(refresh: true)`, full dump via `get_metadata(detail: "full")`, index status from `get_metadata`
+
+### Fixed
+- Both READMEs (EN/DE) claimed the plugin version was independent of the pinned MCP server version; it mirrors the pin (with a `+ci.N` suffix for releases that don't change it), as described in DEVELOPMENT.md
 
 ## [1.14.1] - 2026-10-24
 
