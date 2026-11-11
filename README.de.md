@@ -57,9 +57,9 @@ Standardmäßig ist die Funktion deaktiviert. Zum Aktivieren müssen folgende Um
 |---|---|---|
 | `MANTIS_SEARCH_ENABLED` | `false` | Auf `true` setzen, um semantische Suche zu aktivieren |
 | `MANTIS_SEARCH_BACKEND` | `vectra` | `vectra` (reines JS, keine zusätzliche Installation) oder `sqlite-vec` (schneller ab 10.000+ Tickets, erfordert `npm install sqlite-vec better-sqlite3`) |
-| `MANTIS_SEARCH_DIR` | `{MANTIS_CACHE_DIR}/search` | Speicherort des Such-Index |
+| `MANTIS_SEARCH_DIR` | `{MANTIS_CACHE_DIR}/<instanz>/search` | Basisverzeichnis des Such-Index; auch ein explizit gesetzter Pfad erhält ein Unterverzeichnis pro MantisBT-Instanz und API-Key |
 | `MANTIS_SEARCH_MODEL` | `Xenova/paraphrase-multilingual-MiniLM-L12-v2` | Name des Embedding-Modells |
-| `MANTIS_SEARCH_THREADS` | `1` | Anzahl ONNX-Threads bei der Indexierung |
+| `MANTIS_SEARCH_THREADS` | `1` | Anzahl ONNX-Threads bei der Indexierung; auf Rechnern mit 4 oder mehr Kernen ist `4` ein guter Wert |
 
 Details siehe [README des MantisBT-MCP-Servers](https://codeberg.org/dpesch/mantisbt-mcp-server), oder einfach `/mantisbt:setup` ausführen – der Skill prüft, ob die semantische Suche aktiv ist, und führt bei Bedarf durch die Aktivierung.
 

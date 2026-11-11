@@ -28,4 +28,4 @@ Show a summary of all gathered fields and use **AskUserQuestion** to confirm bef
 
 ## After creating
 
-`create_issue` returns the full created issue, including its `view_url`. Output the issue ID and that URL directly — don't construct the link manually.
+Call `create_issue` with `response: "short"` — it then returns only `id`, `summary`, `project`, `category`, `status`, `handler`, `created_at`, and `view_url` instead of the whole issue, which is all this step needs (the server's default switches to `"short"` in v2.0.0 anyway). Output the issue ID and the `view_url` directly — don't construct the link manually.

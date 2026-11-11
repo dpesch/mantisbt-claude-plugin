@@ -28,7 +28,7 @@ Ask (or infer from context, e.g. project size mentioned earlier in the conversat
 - **`vectra`** (default) — pure JS, no extra install, fine for up to roughly 10,000 issues
 - **`sqlite-vec`** — faster for larger instances, requires `npm install sqlite-vec better-sqlite3` in addition to setting `MANTIS_SEARCH_BACKEND=sqlite-vec`
 
-Mention the other optional variables only if the user needs to change a default: `MANTIS_SEARCH_DIR` (index location), `MANTIS_SEARCH_MODEL` (embedding model), `MANTIS_SEARCH_THREADS` (indexing threads, default `1`).
+Mention the other optional variables only if the user needs to change a default: `MANTIS_SEARCH_DIR` (index location), `MANTIS_SEARCH_MODEL` (embedding model), `MANTIS_SEARCH_THREADS` (indexing threads, default `1`; `4` is a good value on a machine with 4 or more cores and roughly halves a full rebuild). Cache and index live in a subdirectory per MantisBT instance and API key, also under an explicit `MANTIS_SEARCH_DIR`.
 
 Note that the embedding model (~80 MB) downloads once on first use and everything then runs fully offline — no external API calls, no API key.
 
@@ -36,7 +36,9 @@ After the user confirms they've set the variable(s) and restarted, re-run `get_m
 
 ## 3. Status & rebuild
 
-Report what the `search_index` block of `get_metadata()` contains (indexed count vs. total, last sync). Issues are indexed incrementally on every server start, so the index is normally current without any action.
+Report what the `search_index` block of `get_metadata()` contains (indexed count vs. total, last sync). Issues are indexed incrementally on every server start, so the index is normally current without any action. An incremental sync over all projects also drops issues that were deleted in MantisBT or are no longer visible to the account; `rebuild_search_index` reports them as `removed`.
+
+If `indexed` is far below `total` right after an MCP server update or an API key change, the index is most likely being rebuilt in the background — the server does that once when the embedding model or token limit changed, and once per new instance/API-key subdirectory. On ~7,700 issues this takes about 6 minutes with the default of 1 thread. Until it finishes, `search_issues` only finds the issues indexed so far. Explain this and suggest checking again later instead of offering a full rebuild. If old index files still sit directly in `MANTIS_CACHE_DIR` or `MANTIS_SEARCH_DIR` (from server versions before 1.18.2), they are no longer read and can be deleted.
 
 Only offer a full rebuild (`rebuild_search_index(full: true)`) if the user asks for one or the status looks clearly stale/inconsistent — confirm with **AskUserQuestion** first, since a full rebuild re-embeds every issue and can take a while on larger instances. A plain `rebuild_search_index()` (incremental) is safe to run without confirmation.
 

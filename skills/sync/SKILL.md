@@ -13,7 +13,7 @@ Call `mcp__mantisbt__get_metadata()` and present the summary it returns (project
 
 ## `--force` — refresh
 
-1. If `rebuild_search_index` is available, call it to refresh the search index too.
+1. If `rebuild_search_index` is available, call it to refresh the search index too. Report its counts, including `removed` (issues deleted in MantisBT or no longer visible to the account, dropped from the index).
 2. Call `mcp__mantisbt__get_metadata(refresh: true)` — it re-fetches all metadata from MantisBT first and returns the updated summary in the same call. Show that summary.
 
 ## `--info` — status only, no refresh

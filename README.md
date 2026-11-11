@@ -57,9 +57,9 @@ It's disabled by default. To enable it, set these environment variables for the 
 |---|---|---|
 | `MANTIS_SEARCH_ENABLED` | `false` | Set to `true` to enable semantic search |
 | `MANTIS_SEARCH_BACKEND` | `vectra` | `vectra` (pure JS, no extra install) or `sqlite-vec` (faster for 10,000+ issues, requires `npm install sqlite-vec better-sqlite3`) |
-| `MANTIS_SEARCH_DIR` | `{MANTIS_CACHE_DIR}/search` | Directory for the search index |
+| `MANTIS_SEARCH_DIR` | `{MANTIS_CACHE_DIR}/<instance>/search` | Base directory for the search index; an explicit value also gets a subdirectory per MantisBT instance and API key |
 | `MANTIS_SEARCH_MODEL` | `Xenova/paraphrase-multilingual-MiniLM-L12-v2` | Embedding model name |
-| `MANTIS_SEARCH_THREADS` | `1` | ONNX threads used when indexing |
+| `MANTIS_SEARCH_THREADS` | `1` | ONNX threads used when indexing; `4` is a good value on machines with 4 or more cores |
 
 See the [MantisBT MCP Server README](https://codeberg.org/dpesch/mantisbt-mcp-server) for details, or just run `/mantisbt:setup` — it checks whether semantic search is active and walks you through enabling it if not.
 
