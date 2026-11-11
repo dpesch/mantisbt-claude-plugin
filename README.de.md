@@ -87,7 +87,7 @@ Du kannst dein Anliegen auch einfach in natürlicher Sprache formulieren (»zeig
 
 ## Versionierung
 
-Die Plugin-Version (`.claude-plugin/plugin.json`) folgt der in `.mcp.json` gepinnten Version des MantisBT-MCP-Servers – Plugin v1.15.0 bringt MCP-Server v1.15.0 mit. Releases, die den Pin nicht ändern, tragen stattdessen ein Build-Metadaten-Suffix (z.B. `1.15.0+ci.1`). Die vollständigen Regeln und der Release-Prozess sind in [DEVELOPMENT.md](DEVELOPMENT.md#versioning) beschrieben (auf Englisch).
+Die Plugin-Version (`.claude-plugin/plugin.json`) folgt der in `.mcp.json` gepinnten Version des MantisBT-MCP-Servers – Plugin v1.18.2 bringt MCP-Server v1.18.2 mit. Releases, die den Pin nicht ändern, tragen stattdessen ein Build-Metadaten-Suffix (z.B. `1.18.2+ci.1`). Die vollständigen Regeln und der Release-Prozess sind in [DEVELOPMENT.md](DEVELOPMENT.md#versioning) beschrieben (auf Englisch).
 
 ## Datenschutz
 

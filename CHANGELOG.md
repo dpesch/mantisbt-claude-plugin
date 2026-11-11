@@ -5,6 +5,17 @@ All notable changes to this plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.18.2] - 2026-11-11
+
+Follows the MCP server releases v1.16.0 to v1.18.2: hybrid semantic search (semantic plus keyword ranking, chunking of long descriptions, identifiers ranked first), an optional `response: "short"` for `create_issue` and `update_issue`, fixes for obsolete/inherited project versions and `subprojects`, and several security fixes. Cache and search index now live in a subdirectory per MantisBT instance and API key, so **the search index is rebuilt once after the update**. No tool was removed or changed incompatibly.
+
+### Changed
+- Pinned MantisBT MCP server to v1.18.2
+- `create` skill: calls `create_issue` with `response: "short"`, which returns the ID and `view_url` without the whole issue (the server default switches to `"short"` in v2.0.0)
+- `setup` skill: explains the one-time background rebuild of the search index after a server update or API key change, mentions issues reported as `removed`, and recommends `MANTIS_SEARCH_THREADS=4` on machines with 4 or more cores
+- `sync` skill: reports the `removed` count of `rebuild_search_index`
+- Both READMEs (EN/DE): `MANTIS_SEARCH_DIR` default now `{MANTIS_CACHE_DIR}/<instance>/search`, with a note on the per-instance subdirectory and the thread recommendation
+
 ## [1.15.0] - 2026-11-01
 
 Follows the MCP server release v1.15.0, which consolidates the tool surface: new tools `get_project`, `get_issue_schema`, and `get_version`, batch fetching via `get_issue` with `ids`, `list_issues` with `group_by`, `get_metadata` with `detail`/`refresh`/`search_index`, and monitor handling and note editing in `update_issue`. About 20 older tools are deprecated and will be removed in server v2.0.0, so the plugin's skills and agent now use their replacements.

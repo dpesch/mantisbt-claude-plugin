@@ -87,7 +87,7 @@ You can also just describe what you need in natural language ("find open P1 bugs
 
 ## Versioning
 
-The plugin version (`.claude-plugin/plugin.json`) mirrors the MantisBT MCP server version pinned in `.mcp.json` — plugin v1.15.0 ships MCP server v1.15.0. Releases that don't change the pin carry a build-metadata suffix instead (e.g. `1.15.0+ci.1`). See [DEVELOPMENT.md](DEVELOPMENT.md#versioning) for the full rules and the release process.
+The plugin version (`.claude-plugin/plugin.json`) mirrors the MantisBT MCP server version pinned in `.mcp.json` — plugin v1.18.2 ships MCP server v1.18.2. Releases that don't change the pin carry a build-metadata suffix instead (e.g. `1.18.2+ci.1`). See [DEVELOPMENT.md](DEVELOPMENT.md#versioning) for the full rules and the release process.
 
 ## Privacy
 
