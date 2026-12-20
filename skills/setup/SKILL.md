@@ -1,48 +1,59 @@
 ---
-description: Guide the user through enabling, checking, or troubleshooting the optional local semantic search (embedding-based natural-language search over issues). Use when the user wants to set up, enable, configure, or check semantic search, or asks things like "how do I turn on semantic search", "is semantic search active", or "rebuild the search index".
+description: Explain the optional local semantic search (embedding-based natural-language search over issues), check its status, and guide the switch to the standalone MantisBT MCP server, which offers it. Use when the user wants to set up, enable, configure, or check semantic search, or asks things like "how do I turn on semantic search", "is semantic search active", or "rebuild the search index".
 argument-hint:
   - "Optional: --status (check current state only, no setup guidance)"
 ---
 
-Semantic search is a feature of the underlying `mantisbt-mcp-server`, not of this plugin — it is off by default and configured entirely through environment variables passed to the MCP server process, not through this plugin's `userConfig`. This skill cannot set those variables itself; it checks the current state and walks the user through the manual steps.
+Semantic search is a feature of the underlying `mantisbt-mcp-server`. It understands what a query means instead of matching its words, runs fully offline with a local embedding model (about 80 MB, downloaded once) and needs no API key. Since server version 1.20.0 it needs the extra package `@huggingface/transformers` (with ONNX Runtime), which **this plugin does not install**: a plugin's dependencies must install in under a minute, and Claude Code recreates the plugin's `node_modules` on every update, so a package added there by hand would be lost. Within the plugin, semantic search is therefore not available — `/mantisbt:research` works without it.
 
 ## 1. Check the current state first
 
 Call the MantisBT server's `get_metadata()` tool and look for the `search_index` block in the response.
 
-- **`search_index` present** → semantic search is already enabled. Report the indexed/total issue count (`indexed`, `total`, `percent`) and the last sync time (`last_synced_at`). Skip straight to section 3 (status & rebuild) unless the user asked for setup help specifically.
-- **`search_index` missing** → semantic search is disabled. Continue with section 2. If the user says `MANTIS_SEARCH_ENABLED=true` is already set, check whether `MANTIS_TOOLSETS` is set without the `search` group — that keeps the search module from starting at all.
+- **`search_index` missing** → semantic search is off, as expected for this plugin. Continue with section 2.
+- **`search_index` present** → `MANTIS_SEARCH_ENABLED=true` is set in the environment that launches Claude Code. Call `search_issues(query: "test", top_n: 1)`:
+  - It returns results → semantic search works (the package is resolvable from the plugin's server). Continue with section 3.
+  - It fails with a message that `@huggingface/transformers` is not installed → explain the plugin's limit from above and continue with section 2. Mention that `MANTIS_SEARCH_ENABLED` can be removed again if the user stays with the plugin.
 
-If `--status` was passed, stop here after reporting — don't offer setup guidance unless the user asks.
+If `--status` was passed, stop here after reporting — don't offer the switch unless the user asks.
 
-## 2. Guide activation (only if disabled)
+## 2. Switch to the standalone MCP server
 
-Explain that this requires setting environment variables for the process that launches Claude Code (shell profile, `.env` loaded before launch, or the launcher's environment — not this plugin's settings), then restarting Claude Code so the MCP server relaunches with the new environment:
+Recommend the standalone server for anyone who wants semantic search. Point out what it offers beyond this plugin: the same tools, plus semantic search, an HTTP mode with per-user MantisBT API keys and a Docker image. Its README is at https://codeberg.org/dpesch/mantisbt-mcp-server.
 
-```bash
-export MANTIS_SEARCH_ENABLED=true
-```
+Walk the user through these steps; this skill cannot run them itself:
 
-Ask (or infer from context, e.g. project size mentioned earlier in the conversation) which backend fits, using **AskUserQuestion** if genuinely unclear:
+1. Add the server as an MCP server of Claude Code, launched through `npx` with the extra package and semantic search turned on. The [configuration in the server README](https://codeberg.org/dpesch/mantisbt-mcp-server#semantic-search-optional) is the reference:
+   ```json
+   {
+     "mcpServers": {
+       "mantisbt": {
+         "command": "npx",
+         "args": ["-y", "-p", "@dpesch/mantisbt-mcp-server", "-p", "@huggingface/transformers", "mantisbt-mcp-server"],
+         "env": {
+           "MANTIS_BASE_URL": "https://your-mantis.example.com/api/rest",
+           "MANTIS_API_KEY": "your-api-token",
+           "MANTIS_SEARCH_ENABLED": "true"
+         }
+       }
+     }
+   }
+   ```
+   Use the same URL and API key as in this plugin's settings. Never ask the user to paste the API key into the conversation; they enter it in the configuration file themselves.
+2. Turn this plugin off under `/plugin` → **Installed**, so that two MantisBT servers don't run side by side.
+3. Restart Claude Code. On the first start the server downloads the embedding model and indexes all issues in the background; on about 7,700 issues that takes about 6 minutes with the default of 1 thread (`MANTIS_SEARCH_THREADS=4` roughly halves it on a machine with 4 or more cores).
 
-- **`vectra`** (default) — pure JS, no extra install, fine for up to roughly 10,000 issues
-- **`sqlite-vec`** — faster for larger instances, requires `npm install sqlite-vec better-sqlite3` in addition to setting `MANTIS_SEARCH_BACKEND=sqlite-vec`
+Mention the other search variables only if the user needs to change a default: `MANTIS_SEARCH_BACKEND` (`vectra`, pure JS, the default; or `sqlite-vec`, faster beyond about 10,000 issues, which needs `sqlite-vec` and `better-sqlite3` as further `-p` packages), `MANTIS_SEARCH_DIR` (index location) and `MANTIS_SEARCH_MODEL` (embedding model).
 
-Mention the other optional variables only if the user needs to change a default: `MANTIS_SEARCH_DIR` (index location), `MANTIS_SEARCH_MODEL` (embedding model), `MANTIS_SEARCH_THREADS` (indexing threads, default `1`; `4` is a good value on a machine with 4 or more cores and roughly halves a full rebuild). Cache and index live in a subdirectory per MantisBT instance and API key, also under an explicit `MANTIS_SEARCH_DIR`.
+## 3. Status & rebuild (only if search works)
 
-Note that the embedding model (~80 MB) downloads once on first use and everything then runs fully offline — no external API calls, no API key.
+Report what the `search_index` block of `get_metadata()` contains (`indexed` of `total`, `percent`, `last_synced_at`). Issues are indexed incrementally on every server start, so the index is normally current without any action. An incremental sync over all projects also drops issues that were deleted in MantisBT or are no longer visible to the account; `rebuild_search_index` reports them as `removed`.
 
-After the user confirms they've set the variable(s) and restarted, re-run `get_metadata()` to confirm the `search_index` block now appears, then continue with section 3.
+If `indexed` is far below `total` right after a server update or an API key change, the index is most likely being rebuilt in the background. Explain this and suggest checking again later instead of offering a full rebuild.
 
-## 3. Status & rebuild
-
-Report what the `search_index` block of `get_metadata()` contains (indexed count vs. total, last sync). Issues are indexed incrementally on every server start, so the index is normally current without any action. An incremental sync over all projects also drops issues that were deleted in MantisBT or are no longer visible to the account; `rebuild_search_index` reports them as `removed`.
-
-If `indexed` is far below `total` right after an MCP server update or an API key change, the index is most likely being rebuilt in the background — the server does that once when the embedding model or token limit changed, and once per new instance/API-key subdirectory. On ~7,700 issues this takes about 6 minutes with the default of 1 thread. Until it finishes, `search_issues` only finds the issues indexed so far. Explain this and suggest checking again later instead of offering a full rebuild. If old index files still sit directly in `MANTIS_CACHE_DIR` or `MANTIS_SEARCH_DIR` (from server versions before 1.18.2), they are no longer read and can be deleted.
-
-Only offer a full rebuild (`rebuild_search_index(full: true)`) if the user asks for one or the status looks clearly stale/inconsistent — confirm with **AskUserQuestion** first, since a full rebuild re-embeds every issue and can take a while on larger instances. A plain `rebuild_search_index()` (incremental) is safe to run without confirmation.
+Only offer a full rebuild (`rebuild_search_index(full: true)`) if the user asks for one or the status looks clearly stale or inconsistent — confirm with **AskUserQuestion** first, since it re-embeds every issue. A plain `rebuild_search_index()` (incremental) is safe to run without confirmation.
 
 ## Notes
 
-- Never suggest editing this plugin's `userConfig` (MantisBT URL/API key) for this — semantic search config is unrelated and lives in the MCP server's own environment.
-- If `sqlite-vec` was selected but `rebuild_search_index` or `search_issues` errors on a missing native module, remind the user to run `npm install sqlite-vec better-sqlite3` and restart.
+- Never suggest editing this plugin's `userConfig` (MantisBT URL/API key) for semantic search — the search is configured in the MCP server's own environment.
+- Never suggest installing `@huggingface/transformers` into the plugin's own `node_modules` — the next plugin update removes it.

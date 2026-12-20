@@ -11,7 +11,7 @@ A [Claude Code](https://claude.com/product/claude-code) plugin that integrates t
   - `/mantisbt:research` — research issues, bugs, and project history (read-only)
   - `/mantisbt:create` — guided creation of a new issue (bug, feature, task)
   - `/mantisbt:sync` — check or refresh the MantisBT metadata cache
-  - `/mantisbt:setup` — guided setup, status check, and troubleshooting for the optional semantic search
+  - `/mantisbt:setup` — explains semantic search and how to switch to the standalone MCP server for it
 - **Agent**
   - `mantis-researcher` — a read-only sub-agent for token-intensive research (bulk lookups, cross-project searches, large result sets), isolated from the main conversation
 
@@ -60,32 +60,22 @@ https://bugs.example.com/api/rest/index.php
 
 The MCP server detects the `index.php` suffix and routes every request through it — no further configuration needed. Alternatively, set `MANTIS_USE_INDEX_PHP=true` in the environment that launches Claude Code; an explicitly set variable always takes precedence over the URL-based detection.
 
-## Optional: local semantic search
+## Semantic search: use the standalone MCP server
 
-The underlying MCP server can optionally build a local, offline semantic search index over your MantisBT issues, so `/mantisbt:research` can answer natural-language queries (e.g. *"login fails after password reset"*) instead of relying on exact keyword matches. The embedding model (~80 MB) is downloaded once on first use and runs entirely offline — no external API calls.
+This plugin runs the [MantisBT MCP Server](https://codeberg.org/dpesch/mantisbt-mcp-server) without its optional semantic search. That search understands what a query means rather than matching its words (*"login fails after password reset"* also finds issues about authentication edge cases), runs fully offline with a local embedding model and needs no API key. It also needs the package `@huggingface/transformers`, which brings ONNX Runtime along. A plugin's dependencies have to install in under a minute, and Claude Code recreates the plugin's `node_modules` on every update, so a package added there by hand would not last. Without semantic search, `/mantisbt:research` searches with `list_issues` filters instead.
 
-It's disabled by default. To enable it, set these environment variables for the process launching Claude Code (they are not part of this plugin's `userConfig`, since they configure the MCP server itself):
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `MANTIS_SEARCH_ENABLED` | `false` | Set to `true` to enable semantic search |
-| `MANTIS_SEARCH_BACKEND` | `vectra` | `vectra` (pure JS, no extra install) or `sqlite-vec` (faster for 10,000+ issues, requires `npm install sqlite-vec better-sqlite3`) |
-| `MANTIS_SEARCH_DIR` | `{MANTIS_CACHE_DIR}/<instance>/search` | Base directory for the search index; an explicit value also gets a subdirectory per MantisBT instance and API key |
-| `MANTIS_SEARCH_MODEL` | `Xenova/paraphrase-multilingual-MiniLM-L12-v2` | Embedding model name |
-| `MANTIS_SEARCH_THREADS` | `1` | ONNX threads used when indexing; `4` is a good value on machines with 4 or more cores |
-
-See the [MantisBT MCP Server README](https://codeberg.org/dpesch/mantisbt-mcp-server) for details, or just run `/mantisbt:setup` — it checks whether semantic search is active and walks you through enabling it if not.
+If you want semantic search, use the MCP server on its own instead of this plugin. It is the same server, with every tool of this plugin, plus semantic search, an HTTP mode with per-user API keys and a Docker image. The [server README](https://codeberg.org/dpesch/mantisbt-mcp-server#semantic-search-optional) shows the configuration with `@huggingface/transformers` and `MANTIS_SEARCH_ENABLED=true`. Turn this plugin off afterwards (`/plugin` → **Installed**), so that two MantisBT servers don't run side by side. `/mantisbt:setup` walks you through the switch.
 
 ## Optional: limit the offered tools
 
-Since v1.15.0 the MCP server can offer fewer tools — this keeps the model's context shorter and can rule out destructive operations. Like the search variables, these are environment variables for the process launching Claude Code, not part of the plugin's `userConfig`:
+Since v1.15.0 the MCP server can offer fewer tools — this keeps the model's context shorter and can rule out destructive operations. These are environment variables for the process launching Claude Code, not part of the plugin's `userConfig`:
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `MANTIS_TOOLSETS` | all groups | Comma-separated list of tool groups to offer: `issues`, `notes`, `links`, `files`, `projects`, `versions`, `meta`, `search` |
-| `MANTIS_DISABLE_DESTRUCTIVE` | `false` | Set to `true` to hide every delete/remove tool (`delete_issue`, `delete_note`, `delete_version`, `remove_relationship`, `remove_monitor`) |
+| `MANTIS_DISABLE_DESTRUCTIVE` | `false` | Set to `true` to hide every delete/remove tool (`delete_issue`, `delete_note`, `delete_file`, `delete_version`, `remove_relationship`, `remove_monitor`, `remove_project_items`) |
 
-`MANTIS_DISABLE_DESTRUCTIVE=true` is safe with every skill in this plugin, since none of them deletes anything. If you set `MANTIS_TOOLSETS`, keep at least `issues,projects,meta` — the skills and the `mantis-researcher` agent rely on them; add `links` for tag lookups and `search` for semantic search. Hidden tools answer with "Tool … not found". See the [MantisBT MCP Server README](https://codeberg.org/dpesch/mantisbt-mcp-server#limit-the-offered-tools) for the full group-to-tool mapping.
+`MANTIS_DISABLE_DESTRUCTIVE=true` is safe with every skill in this plugin, since none of them deletes anything. If you set `MANTIS_TOOLSETS`, keep at least `issues,projects,meta` — the skills and the `mantis-researcher` agent rely on them; add `links` for tag lookups. Hidden tools answer with "Tool … not found". See the [MantisBT MCP Server README](https://codeberg.org/dpesch/mantisbt-mcp-server#limit-the-offered-tools) for the full group-to-tool mapping.
 
 ## Usage
 

@@ -18,11 +18,11 @@ Some data is exposed as MCP resources and can be read without a tool call: `mant
 
 ## Reduce response size with field projection
 
-`get_issue`, `list_issues`, and `search_issues` accept a `select` parameter — a comma-separated list of fields to return (e.g. `"id,summary,status,priority,handler"`). Use it whenever you don't need the full issue payload; this matters most for large tickets with long histories. Discover valid field names with `get_issue_schema`. `select` also applies to a batch call with `ids`.
+`get_issue`, `list_issues`, and `search_issues` accept a `select` parameter — a comma-separated list of fields to return (e.g. `"id,summary,status,priority,handler"`). Use it whenever you don't need the full issue payload; this matters most for large tickets with long histories. Discover valid field names with `get_issue_schema`. `select` also applies to a batch call with `issue_ids`. Pass issue IDs as `issue_id` (one issue) or `issue_ids` (several) — the older names `id` and `ids` are deprecated and go away in server version 2.0.0.
 
 ## Semantic search vs. a complete listing
 
-`search_issues` returns the top-N most relevant matches — it is a relevance ranking, not a full scan, and depends on a search index that not every MantisBT instance has built. Keep two things in mind:
+`search_issues` returns the top-N most relevant matches — it is a relevance ranking, not a full scan, and needs a search index. Within this plugin, semantic search is usually off (see `/mantisbt:setup`), so expect `search_issues` to fail. Keep two things in mind:
 
 - Never treat `search_issues` results as a total count or frequency statistic — they are examples, not a census. For "how many" or "most common" questions, use `list_issues` with `group_by`; for "all issues matching X", use `list_issues` with filters and pagination (increase `page` while the result count equals `page_size`). If a response says `"truncated": true`, the server's scan limit ended the search early — say so instead of presenting the result as complete.
 - If `search_issues` fails because the index is empty or unavailable, fall back transparently to `list_issues` with a `select` projection and filter the results yourself — don't ask the user to configure anything.
