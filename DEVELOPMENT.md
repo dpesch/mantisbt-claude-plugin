@@ -40,6 +40,8 @@ claude --plugin-dir . --settings '{"enabledPlugins":{"mantisbt@inline":true},"pl
 
 With dummy values, `get_version` still reports the MCP server version; calls that reach MantisBT fail with `fetch failed`. Plugin tools are named `mcp__plugin_mantisbt_mantisbt__<tool>` and the agent `mantisbt:mantis-researcher` — reference tools by that full name in an agent's `tools` list.
 
+**Don't approve `.mcp.json` as a project MCP server in this repo.** When a session starts here, Claude Code offers the repo's `.mcp.json` as a project server. Declining is right: that file is the *plugin's* server config, and outside a plugin context `${user_config.base_url}` and `${user_config.api_key}` are not substituted, so every MantisBT call fails with `Invalid URL`. Worse, a project server named `mantisbt` takes precedence over a user-scope server of the same name, so it silently replaces a globally configured MantisBT server for the whole session. You can tell by `get_version` (or `get_mcp_version`) reporting the plugin's pinned version instead of the one you expect. To fix it, put `"disabledMcpjsonServers": ["mantisbt"]` into `.claude/settings.local.json` (remove it from `enabledMcpjsonServers` if listed there) and restart the session. Test the plugin's server only through `--plugin-dir` as shown above.
+
 ---
 
 ## Versioning
