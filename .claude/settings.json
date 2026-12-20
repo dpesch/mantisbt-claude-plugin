@@ -1,0 +1,39 @@
+{
+  "enabledPlugins": {
+    "security-guidance@claude-plugins-official": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git status)",
+      "Bash(git diff)",
+      "Bash(git diff --stat)",
+      "Bash(git diff --cached)",
+      "Bash(git log --oneline*)"
+    ],
+    "ask": [
+      "Bash(git difftool*)",
+      "Bash(git *--output*)",
+      "Bash(git *--ext-diff*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "phpstorm-index",
+            "tool": "ide_sync_files",
+            "input": {
+              "paths": ["${tool_input.file_path}"],
+              "project_path": "${cwd}"
+            },
+            "timeout": 15,
+            "statusMessage": "PhpStorm liest die Datei neu ein..."
+          }
+        ]
+      }
+    ]
+  }
+}

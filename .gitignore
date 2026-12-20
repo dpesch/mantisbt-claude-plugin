@@ -1,1 +1,4 @@
 /.idea/
+
+# Claude Code — benutzerspezifische Einstellungen
+.claude/settings.local.json
