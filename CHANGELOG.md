@@ -5,6 +5,18 @@ All notable changes to this plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.21.0] - 2026-12-20
+
+Follows the MCP server release v1.21.0: `add_note` can attach files (screenshots, logs) directly to the note, `add_relationship` accepts `response: "short"`, the server announces its icon to MCP clients, and tool descriptions no longer mention `search_issues` when semantic search is off — which is the usual case within this plugin.
+
+### Added
+- Plugin icon in the header of both READMEs (EN/DE)
+- Social preview image for GitHub (`docs/assets/social-preview.png`) and the script that renders it (`scripts/generate-social-preview.mjs`), plus a 1024 px icon for the Codeberg avatar
+
+### Changed
+- Pinned MantisBT MCP server to v1.21.0
+- Plugin icon re-encoded: same image, 37 KB instead of 79 KB
+
 ## [1.20.0] - 2026-12-20
 
 Follows the MCP server releases v1.18.3 to v1.20.0. Since v1.20.0 the server no longer installs `@huggingface/transformers`, so the plugin's dependencies shrink from 163 to 97 packages and install in a few seconds, without ONNX Runtime and `sharp`. **Semantic search is no longer available within the plugin**: the extra package cannot be installed there permanently, since Claude Code recreates the plugin's `node_modules` on every update. If you need semantic search, use the standalone MCP server; `/mantisbt:setup` walks you through the switch. The plugin also starts enabled after installation now.
