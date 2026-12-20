@@ -31,6 +31,12 @@
             },
             "timeout": 15,
             "statusMessage": "PhpStorm liest die Datei neu ein..."
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/check-plugin.mjs\"",
+            "timeout": 45,
+            "statusMessage": "Prüfe Plugin (Tool-Namen, validate --strict)..."
           }
         ]
       }

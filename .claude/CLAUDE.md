@@ -18,3 +18,5 @@ claude plugin validate . --strict # vor jedem Release
 npm ci --ignore-scripts           # MCP-Server lokal installieren (für --plugin-dir)
 claude --plugin-dir .             # Plugin lokal testen
 ```
+
+Nach jedem `Edit`/`Write` an Plugin-Dateien (`.claude-plugin/`, `agents/`, `skills/`, `hooks/`, `.mcp.json`, `package*.json`) prüft `.claude/hooks/check-plugin.mjs`, ob MCP-Tool-Namen ohne Plugin-Präfix (`mcp__mantisbt__…`) in Agents oder Skills stehen und ob `claude plugin validate . --strict` durchläuft. Meldet der Hook etwas, vor dem Weiterarbeiten beheben.
