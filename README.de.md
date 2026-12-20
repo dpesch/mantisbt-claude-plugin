@@ -1,3 +1,5 @@
+<img src=".claude-plugin/icon.png" alt="Logo des MantisBT-Plugins" width="120" align="right">
+
 # MantisBT-Plugin für Claude Code
 
 *[English version](README.md)*
