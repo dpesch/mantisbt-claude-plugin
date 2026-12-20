@@ -5,6 +5,25 @@ All notable changes to this plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.20.0] - 2026-12-20
+
+Follows the MCP server releases v1.18.3 to v1.20.0. Since v1.20.0 the server no longer installs `@huggingface/transformers`, so the plugin's dependencies shrink from 163 to 97 packages and install in a few seconds, without ONNX Runtime and `sharp`. **Semantic search is no longer available within the plugin**: the extra package cannot be installed there permanently, since Claude Code recreates the plugin's `node_modules` on every update. If you need semantic search, use the standalone MCP server; `/mantisbt:setup` walks you through the switch. The plugin also starts enabled after installation now.
+
+### Added
+- Plugin icon
+- Both READMEs (EN/DE): where the plugin runs (Claude Code and Cowork, not the chat on claude.ai) and how to turn it on if it was installed switched off by an earlier version
+
+### Changed
+- Pinned MantisBT MCP server to v1.20.0
+- The MCP server now starts with `node` from the plugin's own `node_modules`, installed from `package.json` and `package-lock.json`, instead of through `npx`
+- `setup` skill: checks whether semantic search works and guides the switch to the standalone MCP server instead of enabling the search in the plugin
+- `research` skill and `mantis-researcher` agent: pass issue IDs as `issue_id`/`issue_ids` (the older `id`/`ids` are deprecated in server v1.20.0) and expect `search_issues` to be unavailable
+- Both READMEs (EN/DE): the semantic search section points to the standalone MCP server; `delete_file` and `remove_project_items` (server v1.19.0) added to the tools hidden by `MANTIS_DISABLE_DESTRUCTIVE`
+
+### Fixed
+- The plugin no longer starts switched off after installation (`defaultEnabled: false` removed). Installed from the plugin directory, it showed neither skills nor tools until it was enabled by hand. An installation that was switched off on purpose stays off.
+- `mantis-researcher` agent: its tool allowlist named `mcp__mantisbt__*`, so with only the plugin installed the agent had no MantisBT tools at all; it now uses the plugin prefix `mcp__plugin_mantisbt_mantisbt__*`
+
 ## [1.18.2] - 2026-11-11
 
 Follows the MCP server releases v1.16.0 to v1.18.2: hybrid semantic search (semantic plus keyword ranking, chunking of long descriptions, identifiers ranked first), an optional `response: "short"` for `create_issue` and `update_issue`, fixes for obsolete/inherited project versions and `subprojects`, and several security fixes. Cache and search index now live in a subdirectory per MantisBT instance and API key, so **the search index is rebuilt once after the update**. No tool was removed or changed incompatibly.
