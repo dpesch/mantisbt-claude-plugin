@@ -37,6 +37,19 @@ Bei der ersten Nutzung fragt Claude Code zwei Einstellungen ab (`userConfig`):
 | **MantisBT API URL** | Basis-URL deiner MantisBT-REST-API, z.B. `https://bugs.example.com/api/rest` |
 | **API Key** | Dein MantisBT-API-Token (wird sicher gespeichert, nie im Klartext angezeigt) |
 
+Das Plugin läuft in Claude Code und Cowork, nicht im normalen Chat auf claude.ai: Sein MCP-Server läuft lokal auf deinem Rechner. Das gilt auch, wenn du es auf claude.ai aus dem Plugin-Verzeichnis installierst – nutze es dann in einer Claude-Code-Sitzung.
+
+### Plugin installiert, aber keine MantisBT-Tools?
+
+Bis Version 1.18.2 war das Plugin nach der Installation ausgeschaltet. Erscheinen die `/mantisbt:…`-Skills nicht, schalte es in einer Claude-Code-Sitzung unter `/plugin` → **Installed** ein oder in der Shell:
+
+```
+claude plugin enable mantisbt@synced           # aus dem Plugin-Verzeichnis auf claude.ai installiert
+claude plugin enable mantisbt@11com7-plugins   # über /plugin marketplace add installiert
+```
+
+Danach eine neue Sitzung starten.
+
 ### MantisBT ohne URL-Rewriting
 
 Ist auf dem MantisBT-Server kein URL-Rewriting aktiv (Apache ohne `mod_rewrite`, IIS ohne URL-Rewrite-Modul), ist die REST-API nur über den Front-Controller `index.php` erreichbar. In diesem Fall die URL genau so eintragen, wie sie auch im Browser funktioniert:

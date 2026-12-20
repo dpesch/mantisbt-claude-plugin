@@ -32,10 +32,10 @@ npm ci --ignore-scripts           # Install the pinned MCP server into ./node_mo
 claude --plugin-dir .             # Test plugin locally in the current directory
 ```
 
-Claude Code does not install dependencies for a plugin loaded in place (`--plugin-dir`), so run `npm ci --ignore-scripts` first; `node_modules/` is git-ignored. Because `plugin.json` sets `defaultEnabled: false`, a `--plugin-dir` session also needs the plugin switched on, and its MCP server only starts once `base_url` and `api_key` have values — for a quick smoke test without touching your settings:
+Claude Code does not install dependencies for a plugin loaded in place (`--plugin-dir`), so run `npm ci --ignore-scripts` first; `node_modules/` is git-ignored. The plugin's MCP server only starts once `base_url` and `api_key` have values — for a quick smoke test without touching your settings:
 
 ```bash
-claude --plugin-dir . --settings '{"enabledPlugins":{"mantisbt@inline":true},"pluginConfigs":{"mantisbt@inline":{"options":{"base_url":"https://example.invalid/api/rest","api_key":"dummy"}}}}'
+claude --plugin-dir . --settings '{"pluginConfigs":{"mantisbt@inline":{"options":{"base_url":"https://example.invalid/api/rest","api_key":"dummy"}}}}'
 ```
 
 With dummy values, `get_version` still reports the MCP server version; calls that reach MantisBT fail with `fetch failed`. Plugin tools are named `mcp__plugin_mantisbt_mantisbt__<tool>` and the agent `mantisbt:mantis-researcher` — reference tools by that full name in an agent's `tools` list.

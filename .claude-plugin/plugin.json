@@ -12,7 +12,6 @@
   "repository": "https://codeberg.org/dpesch/mantisbt-claude-plugin",
   "license": "MIT",
   "keywords": ["mantisbt", "bug-tracker", "issue-tracker", "mcp"],
-  "defaultEnabled": false,
   "userConfig": {
     "base_url": {
       "type": "string",
