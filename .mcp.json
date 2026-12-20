@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "mantisbt": {
-      "command": "npx",
-      "args": ["-y", "@dpesch/mantisbt-mcp-server@1.18.2"],
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/node_modules/@dpesch/mantisbt-mcp-server/dist/index.js"],
       "env": {
         "MANTIS_BASE_URL": "${user_config.base_url}",
         "MANTIS_API_KEY": "${user_config.api_key}"

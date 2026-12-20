@@ -6,7 +6,7 @@ Ein [Claude Code](https://claude.com/product/claude-code)-Plugin, das den [Manti
 
 ## Inhalt
 
-- **MCP-Server** – startet `@dpesch/mantisbt-mcp-server` per `npx` und verbindet sich mit der REST-API deiner MantisBT-Instanz
+- **MCP-Server** – startet `@dpesch/mantisbt-mcp-server` in einer fest gepinnten Version (Claude Code installiert ihn aus dem Lockfile des Plugins) und verbindet sich mit der REST-API deiner MantisBT-Instanz
 - **Skills**
   - `/mantisbt:research` – Recherche zu Issues, Bugs und Projekt-Historie (nur lesend)
   - `/mantisbt:create` – geführtes Anlegen eines neuen Tickets (Bug, Feature, Task)
@@ -19,7 +19,7 @@ Ein [Claude Code](https://claude.com/product/claude-code)-Plugin, das den [Manti
 
 - Eine MantisBT-Instanz mit aktivierter REST-API
 - Ein MantisBT-API-Token (**MantisBT → Profile → API Tokens**)
-- Node.js 22 oder neuer mit `npx` auf dem Rechner, auf dem Claude Code läuft (wird zum Start des MCP-Servers benötigt; ältere Versionen sind End-of-Life und werden vom MCP-Server nicht mehr getestet)
+- Node.js 22 oder neuer mit `npm` auf dem Rechner, auf dem Claude Code läuft (Claude Code installiert damit den MCP-Server beim Installieren oder Aktualisieren des Plugins, etwa 160 MB Download; `node` startet ihn; ältere Versionen sind End-of-Life und werden vom MCP-Server nicht mehr getestet)
 
 ## Installation
 
@@ -87,7 +87,7 @@ Du kannst dein Anliegen auch einfach in natürlicher Sprache formulieren (»zeig
 
 ## Versionierung
 
-Die Plugin-Version (`.claude-plugin/plugin.json`) folgt der in `.mcp.json` gepinnten Version des MantisBT-MCP-Servers – Plugin v1.18.2 bringt MCP-Server v1.18.2 mit. Releases, die den Pin nicht ändern, tragen stattdessen ein Build-Metadaten-Suffix (z.B. `1.18.2+ci.1`). Die vollständigen Regeln und der Release-Prozess sind in [DEVELOPMENT.md](DEVELOPMENT.md#versioning) beschrieben (auf Englisch).
+Die Plugin-Version (`.claude-plugin/plugin.json`) folgt der in `package.json` gepinnten Version des MantisBT-MCP-Servers – Plugin v1.18.2 bringt MCP-Server v1.18.2 mit. Releases, die den Pin nicht ändern, tragen stattdessen ein Build-Metadaten-Suffix (z.B. `1.18.2+ci.1`). Die vollständigen Regeln und der Release-Prozess sind in [DEVELOPMENT.md](DEVELOPMENT.md#versioning) beschrieben (auf Englisch).
 
 ## Datenschutz
 

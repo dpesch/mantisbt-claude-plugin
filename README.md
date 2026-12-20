@@ -6,7 +6,7 @@ A [Claude Code](https://claude.com/product/claude-code) plugin that integrates t
 
 ## What's included
 
-- **MCP server** — launches `@dpesch/mantisbt-mcp-server` via `npx`, connecting to your MantisBT instance's REST API
+- **MCP server** — runs `@dpesch/mantisbt-mcp-server` at a pinned version (installed by Claude Code from the plugin's lockfile), connecting to your MantisBT instance's REST API
 - **Skills**
   - `/mantisbt:research` — research issues, bugs, and project history (read-only)
   - `/mantisbt:create` — guided creation of a new issue (bug, feature, task)
@@ -19,7 +19,7 @@ A [Claude Code](https://claude.com/product/claude-code) plugin that integrates t
 
 - A MantisBT instance with the REST API enabled
 - A MantisBT API token (**MantisBT → Profile → API Tokens**)
-- Node.js 22 or newer with `npx` on the machine running Claude Code (used to launch the MCP server; older versions are end-of-life and no longer tested by the MCP server)
+- Node.js 22 or newer with `npm` on the machine running Claude Code (Claude Code uses `npm` to install the MCP server when it installs or updates the plugin, about 160 MB download; `node` runs it; older versions are end-of-life and no longer tested by the MCP server)
 
 ## Installation
 
@@ -87,7 +87,7 @@ You can also just describe what you need in natural language ("find open P1 bugs
 
 ## Versioning
 
-The plugin version (`.claude-plugin/plugin.json`) mirrors the MantisBT MCP server version pinned in `.mcp.json` — plugin v1.18.2 ships MCP server v1.18.2. Releases that don't change the pin carry a build-metadata suffix instead (e.g. `1.18.2+ci.1`). See [DEVELOPMENT.md](DEVELOPMENT.md#versioning) for the full rules and the release process.
+The plugin version (`.claude-plugin/plugin.json`) mirrors the MantisBT MCP server version pinned in `package.json` — plugin v1.18.2 ships MCP server v1.18.2. Releases that don't change the pin carry a build-metadata suffix instead (e.g. `1.18.2+ci.1`). See [DEVELOPMENT.md](DEVELOPMENT.md#versioning) for the full rules and the release process.
 
 ## Privacy
 

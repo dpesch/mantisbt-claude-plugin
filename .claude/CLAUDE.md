@@ -4,7 +4,7 @@
 
 ## Tech-Stack
 
-Claude-Code-Plugin aus reinem Markdown und JSON, ohne Build-Schritt. Der MCP-Server `@dpesch/mantisbt-mcp-server` wird per `npx` mit fester Version aus `.mcp.json` gestartet.
+Claude-Code-Plugin aus reinem Markdown und JSON, ohne Build-Schritt. Der MCP-Server `@dpesch/mantisbt-mcp-server` ist in `package.json` und `package-lock.json` gepinnt; Claude Code installiert ihn beim Installieren des Plugins, `.mcp.json` startet ihn per `node` aus `node_modules`.
 
 ## Mantis
 
@@ -15,5 +15,6 @@ Mantis-Projekt: **11com7-mantisbt-claude-plugin** (ID 66). Tickets mit `/mantis`
 ```bash
 claude plugin validate .          # Manifest und Struktur prüfen
 claude plugin validate . --strict # vor jedem Release
+npm ci --ignore-scripts           # MCP-Server lokal installieren (für --plugin-dir)
 claude --plugin-dir .             # Plugin lokal testen
 ```

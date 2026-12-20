@@ -4,7 +4,7 @@
 
 A **Claude Code plugin** that integrates the [MantisBT MCP Server](https://github.com/dpesch/mantisbt-mcp-server) into Claude Code. It bundles:
 
-- An MCP server configuration that launches `@dpesch/mantisbt-mcp-server` via `npx`
+- An MCP server configuration that launches `@dpesch/mantisbt-mcp-server` from the plugin's own `node_modules`
 - Four user-invokable skills: `/mantisbt:research`, `/mantisbt:create`, `/mantisbt:sync`, `/mantisbt:setup`
 - A read-only sub-agent: `mantis-researcher`
 
@@ -14,9 +14,10 @@ The plugin prompts users for their MantisBT URL and API key at enable time (`use
 
 ## Tech stack
 
-- Pure **Markdown + JSON** — no build step, no dependencies
+- Pure **Markdown + JSON** — no build step; the only dependency is the MCP server itself
 - Plugin manifest: `.claude-plugin/plugin.json`
-- MCP server config: `.mcp.json` (references npm package `@dpesch/mantisbt-mcp-server`)
+- MCP server pin: `package.json` (exact version of `@dpesch/mantisbt-mcp-server`) plus `package-lock.json`. Claude Code installs these dependencies itself whenever it caches a marketplace-installed version of the plugin (`npm ci`-style: exact lockfile versions, `--ignore-scripts`, 60-second limit). The lockfile is what lets the plugin directory's scanner check every package that gets installed — with a bare `npx` launch it could not (`LOCAL_CODE_NOT_CHECKED`, `LAUNCHER_LOCK_MISSING`).
+- MCP server config: `.mcp.json` runs `node ${CLAUDE_PLUGIN_ROOT}/node_modules/@dpesch/mantisbt-mcp-server/dist/index.js` — no version in here
 - Skills: `skills/<name>/SKILL.md`
 - Agents: `agents/<name>.md`
 
@@ -27,14 +28,23 @@ The plugin prompts users for their MantisBT URL and API key at enable time (`use
 ```bash
 claude plugin validate .          # Validate plugin manifest and structure
 claude plugin validate . --strict # Treat warnings as errors (use before release)
+npm ci --ignore-scripts           # Install the pinned MCP server into ./node_modules (needed once for --plugin-dir)
 claude --plugin-dir .             # Test plugin locally in the current directory
 ```
+
+Claude Code does not install dependencies for a plugin loaded in place (`--plugin-dir`), so run `npm ci --ignore-scripts` first; `node_modules/` is git-ignored. Because `plugin.json` sets `defaultEnabled: false`, a `--plugin-dir` session also needs the plugin switched on, and its MCP server only starts once `base_url` and `api_key` have values — for a quick smoke test without touching your settings:
+
+```bash
+claude --plugin-dir . --settings '{"enabledPlugins":{"mantisbt@inline":true},"pluginConfigs":{"mantisbt@inline":{"options":{"base_url":"https://example.invalid/api/rest","api_key":"dummy"}}}}'
+```
+
+With dummy values, `get_version` still reports the MCP server version; calls that reach MantisBT fail with `fetch failed`. Plugin tools are named `mcp__plugin_mantisbt_mantisbt__<tool>` and the agent `mantisbt:mantis-researcher` — reference tools by that full name in an agent's `tools` list.
 
 ---
 
 ## Versioning
 
-The plugin's base SemVer version **always mirrors the pinned MantisBT MCP server version** in `.mcp.json` — there is no independent Patch/Minor/Major decision for the plugin itself. The only thing that determines the version is: *does this release change the MCP pin?*
+The plugin's base SemVer version **always mirrors the pinned MantisBT MCP server version** in `package.json` — there is no independent Patch/Minor/Major decision for the plugin itself. The only thing that determines the version is: *does this release change the MCP pin?*
 
 - **The MCP pin changes to `X.Y.Z`** → the release is the plain tag `vX.Y.Z`. This holds regardless of what else shipped in the same release — new skills, doc fixes, even a breaking change to the plugin itself. There's no separate Major/Minor path; the MCP version *is* the plugin version.
 - **The MCP pin does not change** → *any* other change (new/removed/renamed skill or agent, `userConfig` change, doc/CI housekeeping, cosmetic wording, anything) is a **build-metadata release**: `<current-pin>+ci.<N>`, e.g. `1.11.0+ci.3`. `<N>` increments per such release since the last time the MCP pin changed, and resets to `1` the next time the pin changes.

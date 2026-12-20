@@ -1,0 +1,8 @@
+{
+  "name": "mantisbt-claude-plugin",
+  "private": true,
+  "description": "Pins the MantisBT MCP server for this Claude Code plugin; Claude Code installs it from package-lock.json.",
+  "dependencies": {
+    "@dpesch/mantisbt-mcp-server": "1.18.2"
+  }
+}
