@@ -1,6 +1,6 @@
 # mantisbt-claude-plugin
 
-@DEVELOPMENT.md
+@../DEVELOPMENT.md
 
 ## Tech-Stack
 
