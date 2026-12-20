@@ -9,12 +9,12 @@ Manage the MantisBT metadata cache maintained by the MCP server (projects, proje
 
 ## No argument — show status
 
-Call `mcp__mantisbt__get_metadata()` and present the summary it returns (project count, users per project, etc. — this call has returned a compact summary rather than a full dump since MCP server v1.8.0). If the response indicates the cache is empty or stale, ask the user whether to refresh it now.
+Call the MantisBT server's `get_metadata()` tool and present the summary it returns (project count, users per project, etc. — this call has returned a compact summary rather than a full dump since MCP server v1.8.0). If the response indicates the cache is empty or stale, ask the user whether to refresh it now.
 
 ## `--force` — refresh
 
 1. If `rebuild_search_index` is available, call it to refresh the search index too. Report its counts, including `removed` (issues deleted in MantisBT or no longer visible to the account, dropped from the index).
-2. Call `mcp__mantisbt__get_metadata(refresh: true)` — it re-fetches all metadata from MantisBT first and returns the updated summary in the same call. Show that summary.
+2. Call `get_metadata(refresh: true)` — it re-fetches all metadata from MantisBT first and returns the updated summary in the same call. Show that summary.
 
 ## `--info` — status only, no refresh
 
@@ -25,5 +25,5 @@ Call `mcp__mantisbt__get_metadata()` and present the summary it returns (project
 ## Notes
 
 - The MCP server manages its own TTL-based cache automatically; this skill is for on-demand visibility and manual refresh after MantisBT-side changes (new projects, categories, versions, or users).
-- For the full raw metadata dump (all projects/users/categories at once, a large response), use `mcp__mantisbt__get_metadata(detail: "full")` via the `mantis-researcher` agent rather than inline.
+- For the full raw metadata dump (all projects/users/categories at once, a large response), use `get_metadata(detail: "full")` via the `mantis-researcher` agent rather than inline.
 - To keep the cache fresh automatically on a schedule, this skill can be invoked periodically (e.g. via a recurring task) with `--force`.

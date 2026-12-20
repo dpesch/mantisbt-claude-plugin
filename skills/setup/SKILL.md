@@ -8,7 +8,7 @@ Semantic search is a feature of the underlying `mantisbt-mcp-server`, not of thi
 
 ## 1. Check the current state first
 
-Call `mcp__mantisbt__get_metadata()` and look for the `search_index` block in the response.
+Call the MantisBT server's `get_metadata()` tool and look for the `search_index` block in the response.
 
 - **`search_index` present** → semantic search is already enabled. Report the indexed/total issue count (`indexed`, `total`, `percent`) and the last sync time (`last_synced_at`). Skip straight to section 3 (status & rebuild) unless the user asked for setup help specifically.
 - **`search_index` missing** → semantic search is disabled. Continue with section 2. If the user says `MANTIS_SEARCH_ENABLED=true` is already set, check whether `MANTIS_TOOLSETS` is set without the `search` group — that keeps the search module from starting at all.

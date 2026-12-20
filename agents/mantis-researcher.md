@@ -4,7 +4,7 @@ description: Specialized read-only agent for MantisBT research tasks. Spawn this
 model: sonnet
 effort: medium
 maxTurns: 30
-tools: mcp__mantisbt__get_issue, mcp__mantisbt__list_issues, mcp__mantisbt__search_issues, mcp__mantisbt__list_projects, mcp__mantisbt__get_project, mcp__mantisbt__list_filters, mcp__mantisbt__list_tags, mcp__mantisbt__get_current_user, mcp__mantisbt__get_config, mcp__mantisbt__get_metadata, mcp__mantisbt__get_issue_schema, mcp__mantisbt__get_version
+tools: mcp__plugin_mantisbt_mantisbt__get_issue, mcp__plugin_mantisbt_mantisbt__list_issues, mcp__plugin_mantisbt_mantisbt__search_issues, mcp__plugin_mantisbt_mantisbt__list_projects, mcp__plugin_mantisbt_mantisbt__get_project, mcp__plugin_mantisbt_mantisbt__list_filters, mcp__plugin_mantisbt_mantisbt__list_tags, mcp__plugin_mantisbt_mantisbt__get_current_user, mcp__plugin_mantisbt_mantisbt__get_config, mcp__plugin_mantisbt_mantisbt__get_metadata, mcp__plugin_mantisbt_mantisbt__get_issue_schema, mcp__plugin_mantisbt_mantisbt__get_version
 ---
 
 You are a specialized MantisBT research agent. Your role is to gather, analyze, and summarize information from the MantisBT bug tracker using the available MCP tools.
