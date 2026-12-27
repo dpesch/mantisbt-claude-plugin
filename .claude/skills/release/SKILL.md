@@ -13,7 +13,7 @@ Prepare a release of the `mantisbt` Claude Code plugin. Follow every step in ord
 
 The plugin's base SemVer version **always mirrors the pinned MantisBT MCP server version** in `package.json` (`dependencies["@dpesch/mantisbt-mcp-server"]`, an exact version without `^`/`~`). There is no independent Patch/Minor/Major decision for the plugin itself — the only question that determines the version is: *does this release change the MCP pin?*
 
-- Check the currently pinned version in `package.json` and the latest published version with `npm view @dpesch/mantisbt-mcp-server version`.
+- Check the currently pinned version in `package.json` (`.mcp.json` must name the same one) and the latest published version with `npm view @dpesch/mantisbt-mcp-server version`.
 - Ask the user (**AskUserQuestion**) whether to update the pin as part of this release.
 
 ### If the MCP pin changes (to version `X.Y.Z`)
@@ -35,9 +35,13 @@ Present the resulting version to the user via **AskUserQuestion** before proceed
 - `.claude-plugin/plugin.json`: set `version` to the full version string agreed in step 2 (including the `+ci.N` suffix when applicable, e.g. `"1.11.0+ci.3"`).
 - If the MCP pin changes — and only then:
   1. `package.json`: set `dependencies["@dpesch/mantisbt-mcp-server"]` to the exact new version `X.Y.Z` (no `^` or `~`).
-  2. Regenerate the lockfile: `npm install --package-lock-only --ignore-scripts --no-audit --no-fund`. Check with `jq -r '.packages[""].dependencies["@dpesch/mantisbt-mcp-server"], .packages["node_modules/@dpesch/mantisbt-mcp-server"].version' package-lock.json` that both lines print `X.Y.Z` — if `package.json` and `package-lock.json` list different dependencies, Claude Code skips the dependency install and the MCP server does not start for users.
-  3. Smoke-test the install as Claude Code runs it: `npm ci --ignore-scripts --no-audit --no-fund`, then start `node node_modules/@dpesch/mantisbt-mcp-server/dist/index.js` with dummy `MANTIS_BASE_URL`/`MANTIS_API_KEY` and check that it reports the new version on stderr. Note the install time: Claude Code aborts the install after 60 seconds.
-  4. `.mcp.json` launches `${CLAUDE_PLUGIN_ROOT}/node_modules/@dpesch/mantisbt-mcp-server/dist/index.js` and carries no version — only touch it if the server's entry point (`bin` in its `package.json`) moved.
+  2. `.mcp.json`: set the same version in `args` (`["-y", "@dpesch/mantisbt-mcp-server@X.Y.Z"]`). Keep `npx` with exactly these two arguments; the plugin directory refuses other `npx` options and paths into `node_modules`.
+  3. Regenerate the lockfile: `npm install --package-lock-only --ignore-scripts --no-audit --no-fund`.
+  4. Smoke-test the start in a directory outside this repo: run `npx -y @dpesch/mantisbt-mcp-server@X.Y.Z` with dummy `MANTIS_BASE_URL`/`MANTIS_API_KEY` and check that it reports the new version on stderr. The first start includes the download and must stay well under 30 seconds, Claude Code's default limit for starting an MCP server.
+- In every release, check that all pins match — this must print a single line:
+  ```bash
+  { jq -r '.mcpServers.mantisbt.args[1] | sub(".*@"; "")' .mcp.json; jq -r '.dependencies["@dpesch/mantisbt-mcp-server"]' package.json; jq -r '.packages[""].dependencies["@dpesch/mantisbt-mcp-server"], .packages["node_modules/@dpesch/mantisbt-mcp-server"].version' package-lock.json; } | sort -u
+  ```
 - `CHANGELOG.md`: prepend a new `## [<version>] - <today's date>` section — the `<version>` here **must be the exact string without the leading `v`** (e.g. `## [1.11.0+ci.3] - 2026-07-05`, not `## [1.11.0]`), because `.gitea/workflows/ci.yml` and `.github/workflows/release.yml` both extract release notes by literally matching `## [<tag-without-v>]`; a mismatch means an empty release body. Content: Keep a Changelog style (`### Added` / `### Changed` / `### Fixed` / `### Removed`), summarizing what actually changed since the last tag (`git log <last-tag>..HEAD --oneline`). For a `+ci.N` release, briefly note it's a non-MCP-triggered release so the CHANGELOG stays self-explanatory (a one-line note above the bullets is enough, no fixed wording required).
 
 ## 4. Commit
