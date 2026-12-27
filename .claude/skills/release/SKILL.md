@@ -26,7 +26,7 @@ The plugin's base SemVer version **always mirrors the pinned MantisBT MCP server
 - **Base version** stays exactly the current pin's version (e.g. `1.11.0`) — this applies to *any* other change in this release: new/removed/renamed skills or agents, `userConfig` changes, doc/CI/tooling housekeeping, cosmetic wording — all of it, without exception.
 - **Suffix**: SemVer build metadata, `+ci.<N>`, where `<N>` is one more than the highest existing `+ci.N` tag for that base version (count with `git tag -l 'v<base>+ci.*'`; if none exist yet, `N=1`).
 - The resulting version string is e.g. `1.11.0+ci.3`, tagged as `v1.11.0+ci.3`.
-- Per SemVer, build metadata is ignored for version precedence — `1.11.0+ci.1` and `1.11.0+ci.3` are equal-precedence to `1.11.0`, so this never looks like a plugin update to marketplace tooling. `claude plugin validate --strict` accepts this format (verified).
+- Users do receive a `+ci.N` release as an update: although SemVer ignores build metadata for version precedence, `claude plugin update` installed `1.21.0+ci.1` over `1.21.0` (tested with a Git marketplace; not tested for the plugin directory). `claude plugin validate --strict` accepts this format (verified).
 
 Present the resulting version to the user via **AskUserQuestion** before proceeding — confirm, don't decide silently.
 
