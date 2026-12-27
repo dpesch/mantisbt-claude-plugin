@@ -4,7 +4,7 @@
 
 A **Claude Code plugin** that integrates the [MantisBT MCP Server](https://github.com/dpesch/mantisbt-mcp-server) into Claude Code. It bundles:
 
-- An MCP server configuration that launches `@dpesch/mantisbt-mcp-server` from the plugin's own `node_modules`
+- An MCP server configuration that launches `@dpesch/mantisbt-mcp-server` through `npx` at a pinned version
 - Four user-invokable skills: `/mantisbt:research`, `/mantisbt:create`, `/mantisbt:sync`, `/mantisbt:setup`
 - A read-only sub-agent: `mantis-researcher`
 
@@ -16,8 +16,8 @@ The plugin prompts users for their MantisBT URL and API key at enable time (`use
 
 - Pure **Markdown + JSON** — no build step; the only dependency is the MCP server itself
 - Plugin manifest: `.claude-plugin/plugin.json`
-- MCP server pin: `package.json` (exact version of `@dpesch/mantisbt-mcp-server`) plus `package-lock.json`. Claude Code installs these dependencies itself whenever it caches a marketplace-installed version of the plugin (`npm ci`-style: exact lockfile versions, `--ignore-scripts`, 60-second limit). The lockfile is what lets the plugin directory's scanner check every package that gets installed — with a bare `npx` launch it could not (`LOCAL_CODE_NOT_CHECKED`, `LAUNCHER_LOCK_MISSING`).
-- MCP server config: `.mcp.json` runs `node ${CLAUDE_PLUGIN_ROOT}/node_modules/@dpesch/mantisbt-mcp-server/dist/index.js` — no version in here
+- MCP server pin: the exact version of `@dpesch/mantisbt-mcp-server`, in three places that must match: `.mcp.json` (what actually starts), `package.json` and `package-lock.json` (what the plugin directory checks). The directory accepts a server from npm only as `npx -y <package>@<version>` without further `npx` options, and recommends the lockfile next to it; a path into `node_modules` is refused (#9104). See the [pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist.md#pin-the-packages-a-plugin-installs).
+- The lockfile does not decide which dependency versions run. Claude Code installs it into the plugin's cached copy (`--ignore-scripts`, 60-second limit), but starts the server in the user's working directory, where `npx` resolves the package into its own cache. Only the server version itself is pinned there; its dependencies follow the ranges in the server's `package.json`.
 - Skills: `skills/<name>/SKILL.md`
 - Agents: `agents/<name>.md`
 
@@ -28,11 +28,10 @@ The plugin prompts users for their MantisBT URL and API key at enable time (`use
 ```bash
 claude plugin validate .          # Validate plugin manifest and structure
 claude plugin validate . --strict # Treat warnings as errors (use before release)
-npm ci --ignore-scripts           # Install the pinned MCP server into ./node_modules (needed once for --plugin-dir)
 claude --plugin-dir .             # Test plugin locally in the current directory
 ```
 
-Claude Code does not install dependencies for a plugin loaded in place (`--plugin-dir`), so run `npm ci --ignore-scripts` first; `node_modules/` is git-ignored. The plugin's MCP server only starts once `base_url` and `api_key` have values — for a quick smoke test without touching your settings:
+No install step is needed: `npx` downloads the MCP server on the first start (a few seconds) and takes it from its cache afterwards. The plugin's MCP server only starts once `base_url` and `api_key` have values — for a quick smoke test without touching your settings:
 
 ```bash
 claude --plugin-dir . --settings '{"pluginConfigs":{"mantisbt@inline":{"options":{"base_url":"https://example.invalid/api/rest","api_key":"dummy"}}}}'
