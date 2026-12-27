@@ -4,7 +4,7 @@ argument-hint:
   - "Optional: --status (check current state only, no setup guidance)"
 ---
 
-Semantic search is a feature of the underlying `mantisbt-mcp-server`. It understands what a query means instead of matching its words, runs fully offline with a local embedding model (about 80 MB, downloaded once) and needs no API key. Since server version 1.20.0 it needs the extra package `@huggingface/transformers` (with ONNX Runtime), which **this plugin does not install**: a plugin's dependencies must install in under a minute, and Claude Code recreates the plugin's `node_modules` on every update, so a package added there by hand would be lost. Within the plugin, semantic search is therefore not available — `/mantisbt:research` works without it.
+Semantic search is a feature of the underlying `mantisbt-mcp-server`. It understands what a query means instead of matching its words, runs fully offline with a local embedding model (about 80 MB, downloaded once) and needs no API key. Since server version 1.20.0 it needs the extra package `@huggingface/transformers` (with ONNX Runtime), which **this plugin does not install**: it starts the server through `npx` with the server package alone, and the server runs from `npx`'s own cache. Within the plugin, semantic search is therefore not available — `/mantisbt:research` works without it.
 
 ## 1. Check the current state first
 
@@ -56,4 +56,4 @@ Only offer a full rebuild (`rebuild_search_index(full: true)`) if the user asks 
 ## Notes
 
 - Never suggest editing this plugin's `userConfig` (MantisBT URL/API key) for semantic search — the search is configured in the MCP server's own environment.
-- Never suggest installing `@huggingface/transformers` into the plugin's own `node_modules` — the next plugin update removes it.
+- Never suggest installing `@huggingface/transformers` into the plugin's own `node_modules` — the server doesn't run from there.

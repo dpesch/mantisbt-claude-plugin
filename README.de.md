@@ -8,7 +8,7 @@ Ein [Claude Code](https://claude.com/product/claude-code)-Plugin, das den [Manti
 
 ## Inhalt
 
-- **MCP-Server** – startet `@dpesch/mantisbt-mcp-server` in einer fest gepinnten Version (Claude Code installiert ihn aus dem Lockfile des Plugins) und verbindet sich mit der REST-API deiner MantisBT-Instanz
+- **MCP-Server** – startet `@dpesch/mantisbt-mcp-server` in einer fest gepinnten Version (per `npx`) und verbindet sich mit der REST-API deiner MantisBT-Instanz
 - **Skills**
   - `/mantisbt:research` – Recherche zu Issues, Bugs und Projekt-Historie (nur lesend)
   - `/mantisbt:create` – geführtes Anlegen eines neuen Tickets (Bug, Feature, Task)
@@ -21,7 +21,7 @@ Ein [Claude Code](https://claude.com/product/claude-code)-Plugin, das den [Manti
 
 - Eine MantisBT-Instanz mit aktivierter REST-API
 - Ein MantisBT-API-Token (**MantisBT → Profile → API Tokens**)
-- Node.js 22 oder neuer mit `npm` auf dem Rechner, auf dem Claude Code läuft (Claude Code installiert damit den MCP-Server beim Installieren oder Aktualisieren des Plugins, etwa 160 MB Download; `node` startet ihn; ältere Versionen sind End-of-Life und werden vom MCP-Server nicht mehr getestet)
+- Node.js 22 oder neuer mit `npm` auf dem Rechner, auf dem Claude Code läuft (`npx` lädt den MCP-Server beim ersten Start und nach einem Versionswechsel herunter und braucht dafür Internetzugang; ältere Node.js-Versionen sind End-of-Life und werden vom MCP-Server nicht mehr getestet)
 
 ## Installation
 
@@ -64,7 +64,7 @@ Der MCP-Server erkennt die `index.php`-Endung und leitet alle Anfragen darüber 
 
 ## Semantische Suche: mit dem eigenständigen MCP-Server
 
-Das Plugin startet den [MantisBT-MCP-Server](https://codeberg.org/dpesch/mantisbt-mcp-server) ohne seine optionale semantische Suche. Sie versteht, was eine Anfrage meint, statt nur Wörter zu vergleichen (»Login schlägt nach Passwort-Reset fehl« findet auch Tickets zu Sonderfällen der Anmeldung). Sie läuft mit einem lokalen Embedding-Modell vollständig offline und braucht keinen API-Key. Dafür braucht sie aber das Paket `@huggingface/transformers`, das ONNX Runtime mitbringt. Die Abhängigkeiten eines Plugins müssen in unter einer Minute installiert sein, und Claude Code legt das `node_modules` des Plugins bei jedem Update neu an – ein von Hand ergänztes Paket bliebe dort nicht erhalten. Ohne semantische Suche sucht `/mantisbt:research` stattdessen mit den Filtern von `list_issues`.
+Das Plugin startet den [MantisBT-MCP-Server](https://codeberg.org/dpesch/mantisbt-mcp-server) ohne seine optionale semantische Suche. Sie versteht, was eine Anfrage meint, statt nur Wörter zu vergleichen (»Login schlägt nach Passwort-Reset fehl« findet auch Tickets zu Sonderfällen der Anmeldung). Sie läuft mit einem lokalen Embedding-Modell vollständig offline und braucht keinen API-Key. Dafür braucht sie aber das Paket `@huggingface/transformers`, das ONNX Runtime mitbringt. Das Plugin startet den Server per `npx` nur mit dem Serverpaket selbst, deshalb lässt sich dieses Paket hier nicht ergänzen. Ohne semantische Suche sucht `/mantisbt:research` stattdessen mit den Filtern von `list_issues`.
 
 Wer die semantische Suche nutzen will, setzt den MCP-Server statt des Plugins direkt ein. Es ist derselbe Server mit allen Tools dieses Plugins, dazu semantische Suche, ein HTTP-Modus mit eigenen API-Keys pro Person und ein Docker-Image. Die Konfiguration mit `@huggingface/transformers` und `MANTIS_SEARCH_ENABLED=true` steht im [README des Servers](https://codeberg.org/dpesch/mantisbt-mcp-server#semantic-search-optional). Danach das Plugin ausschalten (`/plugin` → **Installed**), damit nicht zwei MantisBT-Server nebeneinander laufen. `/mantisbt:setup` führt durch den Wechsel.
 
