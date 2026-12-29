@@ -4,7 +4,7 @@ This plugin has no backend or infrastructure of its own. It configures Claude Co
 
 ## What data this plugin handles
 
-- **MantisBT URL and API key** — collected once via Claude Code's built-in `userConfig` prompt at enable time, and stored by Claude Code itself (not by this plugin or its author). See [Claude Code's own documentation](https://code.claude.com) for how it stores configuration values.
+- **MantisBT URL and API key** — entered in Claude Code's built-in plugin configuration dialog (`userConfig`), and stored by Claude Code itself (not by this plugin or its author). See [Claude Code's own documentation](https://code.claude.com) for how it stores configuration values.
 - **Issue data** (tickets, notes, attachments, project metadata) — read from and written to *your own* MantisBT instance, directly between your machine and that instance's REST API. It never passes through any server operated by this plugin's author.
 - **Optional local semantic search** — if enabled (`MANTIS_SEARCH_ENABLED=true`), issue text is embedded using a locally downloaded, locally run model. This runs entirely offline; no issue content or query is sent to any external API or third party.
 

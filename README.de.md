@@ -13,7 +13,7 @@ Ein [Claude Code](https://claude.com/product/claude-code)-Plugin, das den [Manti
   - `/mantisbt:research` – Recherche zu Issues, Bugs und Projekt-Historie (nur lesend)
   - `/mantisbt:create` – geführtes Anlegen eines neuen Tickets (Bug, Feature, Task)
   - `/mantisbt:sync` – Status des MantisBT-Metadaten-Caches prüfen oder aktualisieren
-  - `/mantisbt:setup` – erklärt die semantische Suche und den Wechsel zum eigenständigen MCP-Server dafür
+  - `/mantisbt:setup` – hilft, wenn die MantisBT-Tools fehlen oder keine Verbindung bekommen, und erklärt die semantische Suche samt Wechsel zum eigenständigen MCP-Server
 - **Agent**
   - `mantis-researcher` – ein read-only Sub-Agent für token-intensive Recherchen (Bulk-Abfragen, projektübergreifende Suchen, große Ergebnismengen), isoliert vom Hauptkontext
 
@@ -32,18 +32,26 @@ Dieses Repository ist selbst ein Plugin-Marketplace (`11com7-plugins`). In Claud
 /plugin install mantisbt@11com7-plugins
 ```
 
-Bei der ersten Nutzung fragt Claude Code zwei Einstellungen ab (`userConfig`):
+Das Plugin braucht zwei Einstellungen (`userConfig`). `/plugin install` öffnet dafür in einer Claude-Code-Sitzung einen Dialog:
 
 | Einstellung | Beschreibung |
 |---|---|
 | **MantisBT API URL** | Basis-URL deiner MantisBT-REST-API, z.B. `https://bugs.example.com/api/rest` |
 | **API Key** | Dein MantisBT-API-Token (wird sicher gespeichert, nie im Klartext angezeigt) |
 
+Ist kein Dialog erschienen – etwa weil du das Plugin in der Shell mit `claude plugin install` installiert hast, das nie nachfragt –, öffne ihn in einer Sitzung selbst und starte Claude Code danach neu:
+
+```
+/plugin configure mantisbt@11com7-plugins
+```
+
 Das Plugin läuft in Claude Code und Cowork, nicht im normalen Chat auf claude.ai: Sein MCP-Server läuft lokal auf deinem Rechner. Das gilt auch, wenn du es auf claude.ai aus dem Plugin-Verzeichnis installierst – nutze es dann in einer Claude-Code-Sitzung.
 
 ### Plugin installiert, aber keine MantisBT-Tools?
 
-Bis Version 1.18.2 war das Plugin nach der Installation ausgeschaltet. Erscheinen die `/mantisbt:…`-Skills nicht, schalte es in einer Claude-Code-Sitzung unter `/plugin` → **Installed** ein oder in der Shell:
+**Die `/mantisbt:…`-Skills erscheinen, aber die MantisBT-Tools fehlen:** Wahrscheinlich ist die URL oder der API-Key nicht gesetzt. Claude Code lässt den MCP-Server dann ohne Fehlermeldung weg. `claude plugin configure mantisbt@11com7-plugins` in der Shell zeigt, welche Einstellungen fehlen, `/plugin configure mantisbt@11com7-plugins` in einer Sitzung setzt sie. Hast du das Plugin auf anderem Weg installiert, nimm den Namen, den `claude plugin list` anzeigt.
+
+**Auch die Skills fehlen:** Wahrscheinlich ist das Plugin ausgeschaltet. Bis Version 1.18.2 war das Plugin nach der Installation ausgeschaltet. Schalte es in einer Claude-Code-Sitzung unter `/plugin` → **Installed** ein oder in der Shell:
 
 ```
 claude plugin enable mantisbt@synced           # aus dem Plugin-Verzeichnis auf claude.ai installiert

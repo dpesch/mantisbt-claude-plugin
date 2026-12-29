@@ -8,7 +8,7 @@ A **Claude Code plugin** that integrates the [MantisBT MCP Server](https://githu
 - Four user-invokable skills: `/mantisbt:research`, `/mantisbt:create`, `/mantisbt:sync`, `/mantisbt:setup`
 - A read-only sub-agent: `mantis-researcher`
 
-The plugin prompts users for their MantisBT URL and API key at enable time (`userConfig`). No manual `settings.json` editing required.
+The MantisBT URL and API key are plugin settings (`userConfig`); no manual `settings.json` editing required. Claude Code asks for them only on `/plugin install` in a session or when the plugin is enabled in the **Installed** tab of `/plugin`. `claude plugin install` in a shell never asks, and with `--plugin-dir` no dialog appeared in our test. While a value is missing, Claude Code leaves out the MCP server without a message. `/plugin configure mantisbt@11com7-plugins` (with `--plugin-dir`: `mantisbt@inline`) opens the dialog at any time.
 
 ---
 

@@ -1,8 +1,21 @@
 ---
-description: Explain the optional local semantic search (embedding-based natural-language search over issues), check its status, and guide the switch to the standalone MantisBT MCP server, which offers it. Use when the user wants to set up, enable, configure, or check semantic search, or asks things like "how do I turn on semantic search", "is semantic search active", or "rebuild the search index".
+description: Fix a missing or failing MantisBT connection of this plugin (MantisBT tools not available, URL or API key not set), and explain the optional local semantic search (embedding-based natural-language search over issues), check its status, and guide the switch to the standalone MantisBT MCP server, which offers it. Use when the MantisBT tools are missing, when the user wants to set up or change the MantisBT URL or API key, or wants to set up, enable, configure, or check semantic search, or asks things like "how do I turn on semantic search", "is semantic search active", or "rebuild the search index".
 argument-hint:
   - "Optional: --status (check current state only, no setup guidance)"
 ---
+
+## 0. Check the connection first
+
+Check whether this plugin's MantisBT tools are available (`mcp__plugin_mantisbt_mantisbt__…`, possibly as deferred tools). If the user also runs a separate MantisBT server, its tools don't count here.
+
+- **Tools missing** → most likely the MantisBT URL or the API key is not set; Claude Code then leaves out the MCP server without an error message.
+  1. Find the plugin's full name with `claude plugin list` (e.g. `mantisbt@11com7-plugins`). A plugin loaded with `--plugin-dir` is not listed there; its name is `mantisbt@inline`.
+  2. Except for `mantisbt@inline`, run `claude plugin configure <full name>`. It lists which options are set or not set and prints no values.
+  3. If options are missing, ask the user to type `/plugin configure <full name>`, enter both values in the dialog and restart Claude Code. The URL is the REST API base, e.g. `https://bugs.example.com/api/rest`; the API key comes from MantisBT under **Profile → API Tokens**. This skill can't open the dialog itself.
+  4. If both options are set, have the user check `node --version` (22 or newer) and the server's status under `/mcp`.
+- **Tools available** → call `get_version()`. If it reports an error for MantisBT, pass on its message; a wrong URL or API key is corrected with the same `/plugin configure` command.
+
+Never ask the user to paste the API key into the conversation or into a shell command. If the user only wanted the connection fixed, stop here.
 
 Semantic search is a feature of the underlying `mantisbt-mcp-server`. It understands what a query means instead of matching its words, runs fully offline with a local embedding model (about 80 MB, downloaded once) and needs no API key. Since server version 1.20.0 it needs the extra package `@huggingface/transformers` (with ONNX Runtime), which **this plugin does not include**: it ships the server as a single file without that package. Within the plugin, semantic search is therefore not available — `/mantisbt:research` works without it.
 
