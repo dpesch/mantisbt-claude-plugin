@@ -5,6 +5,27 @@ All notable changes to this plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.22.0] - 2026-12-29
+
+Follows the MCP server release v1.22.0. The plugin now includes the server as a single file and starts it directly with `node`: installing the plugin no longer downloads npm packages, and starting the server downloads nothing. **`update_issue` behaves differently since this server version**: it adjusts status and resolution along with a change, as the MantisBT web interface does. For example, assigning an issue that has no handler yet moves it to "assigned", and resolving an issue without a resolution sets "fixed". Values passed in the call always win; `MANTIS_STATUS_AUTOMATION=false` turns this off.
+
+### Added
+- `server/`: the MCP server as a bundled file with its build information and third-party licenses, copied unchanged from the npm package
+- `setup` skill: checks the connection first and helps when the MantisBT tools are missing because the URL or the API key is not set
+
+### Changed
+- Included MantisBT MCP server updated to v1.22.0. Its error messages now name the cause of configuration and connection problems, such as an invalid URL, an unknown host name or a TLS certificate.
+- `npm` is no longer required, only Node.js 22 or newer
+- Both READMEs (EN/DE): explain when Claude Code asks for the URL and the API key, and how to open that dialog with `/plugin configure`
+- Privacy policy: describes the included server and the configuration dialog
+
+### Removed
+- `package.json` and `package-lock.json`: the plugin has no dependencies to install any more
+
+### Security
+- The MCP server no longer starts through `npx`. `npx` prefers a package of the same name in the `node_modules` of the project Claude Code runs in, so a malicious project could have run its own code instead of the server. It also resolved the server's dependencies at install time instead of using fixed versions. Affected are versions up to 1.18.2 and installations made from the `main` branch between 2026-12-27 and this release; the releases 1.20.0 and 1.21.0 did not use `npx`. Please update.
+- From server v1.22.0: error messages no longer reveal credentials (an API key containing a line break, or a user name and password in the MantisBT URL), and `update_issue` no longer adds a note if a change of visibility in the same call was rejected after the issue was moved
+
 ## [1.21.0] - 2026-12-20
 
 Follows the MCP server release v1.21.0: `add_note` can attach files (screenshots, logs) directly to the note, `add_relationship` accepts `response: "short"`, the server announces its icon to MCP clients, and tool descriptions no longer mention `search_issues` when semantic search is off — which is the usual case within this plugin.
