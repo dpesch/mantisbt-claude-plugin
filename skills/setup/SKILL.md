@@ -4,7 +4,7 @@ argument-hint:
   - "Optional: --status (check current state only, no setup guidance)"
 ---
 
-Semantic search is a feature of the underlying `mantisbt-mcp-server`. It understands what a query means instead of matching its words, runs fully offline with a local embedding model (about 80 MB, downloaded once) and needs no API key. Since server version 1.20.0 it needs the extra package `@huggingface/transformers` (with ONNX Runtime), which **this plugin does not install**: it starts the server through `npx` with the server package alone, and the server runs from `npx`'s own cache. Within the plugin, semantic search is therefore not available — `/mantisbt:research` works without it.
+Semantic search is a feature of the underlying `mantisbt-mcp-server`. It understands what a query means instead of matching its words, runs fully offline with a local embedding model (about 80 MB, downloaded once) and needs no API key. Since server version 1.20.0 it needs the extra package `@huggingface/transformers` (with ONNX Runtime), which **this plugin does not include**: it ships the server as a single file without that package. Within the plugin, semantic search is therefore not available — `/mantisbt:research` works without it.
 
 ## 1. Check the current state first
 
@@ -13,7 +13,7 @@ Call the MantisBT server's `get_metadata()` tool and look for the `search_index`
 - **`search_index` missing** → semantic search is off, as expected for this plugin. Continue with section 2.
 - **`search_index` present** → `MANTIS_SEARCH_ENABLED=true` is set in the environment that launches Claude Code. Call `search_issues(query: "test", top_n: 1)`:
   - It returns results → semantic search works (the package is resolvable from the plugin's server). Continue with section 3.
-  - It fails with a message that `@huggingface/transformers` is not installed → explain the plugin's limit from above and continue with section 2. Mention that `MANTIS_SEARCH_ENABLED` can be removed again if the user stays with the plugin.
+  - It fails because the search index is empty or `@huggingface/transformers` is not installed → call `rebuild_search_index()`. If that names the missing package, explain the plugin's limit from above and continue with section 2. Mention that `MANTIS_SEARCH_ENABLED` can be removed again if the user stays with the plugin. If it doesn't, the package was found and the index is being built: continue with section 3.
 
 If `--status` was passed, stop here after reporting — don't offer the switch unless the user asks.
 
@@ -56,4 +56,4 @@ Only offer a full rebuild (`rebuild_search_index(full: true)`) if the user asks 
 ## Notes
 
 - Never suggest editing this plugin's `userConfig` (MantisBT URL/API key) for semantic search — the search is configured in the MCP server's own environment.
-- Never suggest installing `@huggingface/transformers` into the plugin's own `node_modules` — the server doesn't run from there.
+- Never suggest installing `@huggingface/transformers` into the plugin's folder — Claude Code replaces that folder on every plugin update.

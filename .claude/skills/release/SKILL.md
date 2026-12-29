@@ -11,10 +11,11 @@ Prepare a release of the `mantisbt` Claude Code plugin. Follow every step in ord
 
 ## 2. Decide the version
 
-The plugin's base SemVer version **always mirrors the pinned MantisBT MCP server version** in `package.json` (`dependencies["@dpesch/mantisbt-mcp-server"]`, an exact version without `^`/`~`). There is no independent Patch/Minor/Major decision for the plugin itself — the only question that determines the version is: *does this release change the MCP pin?*
+The plugin's base SemVer version **always mirrors the bundled MantisBT MCP server version** in `server/build-info.json` (called the "MCP pin" below). There is no independent Patch/Minor/Major decision for the plugin itself — the only question that determines the version is: *does this release change the MCP pin?*
 
-- Check the currently pinned version in `package.json` (`.mcp.json` must name the same one) and the latest published version with `npm view @dpesch/mantisbt-mcp-server version`.
+- Check the currently bundled version (`jq -r .version server/build-info.json`) and the latest published version with `npm view @dpesch/mantisbt-mcp-server version`.
 - Ask the user (**AskUserQuestion**) whether to update the pin as part of this release.
+- The pin also counts as changed if the bundled version already differs from the base version in `.claude-plugin/plugin.json` — then `server/` was replaced in an earlier commit without a release. Release that version as the plain `vX.Y.Z`, not as `+ci.N`.
 
 ### If the MCP pin changes (to version `X.Y.Z`)
 
@@ -34,13 +35,30 @@ Present the resulting version to the user via **AskUserQuestion** before proceed
 
 - `.claude-plugin/plugin.json`: set `version` to the full version string agreed in step 2 (including the `+ci.N` suffix when applicable, e.g. `"1.11.0+ci.3"`).
 - If the MCP pin changes — and only then:
-  1. `package.json`: set `dependencies["@dpesch/mantisbt-mcp-server"]` to the exact new version `X.Y.Z` (no `^` or `~`).
-  2. `.mcp.json`: set the same version in `args` (`["-y", "@dpesch/mantisbt-mcp-server@X.Y.Z"]`). Keep `npx` with exactly these two arguments; the plugin directory refuses other `npx` options and paths into `node_modules`.
-  3. Regenerate the lockfile: `npm install --package-lock-only --ignore-scripts --no-audit --no-fund`.
-  4. Smoke-test the start in a directory outside this repo: run `npx -y @dpesch/mantisbt-mcp-server@X.Y.Z` with dummy `MANTIS_BASE_URL`/`MANTIS_API_KEY` and check that it reports the new version on stderr. The first start includes the download and must stay well under 30 seconds, Claude Code's default limit for starting an MCP server.
-- In every release, check that all pins match — this must print a single line:
+  1. Fetch the npm package into an empty temporary directory outside this repo and check its hash. Run this in one Bash call; the relative paths matter, since `tar` in Git Bash takes `C:` for a host name:
+     ```bash
+     V=X.Y.Z; REPO=$(pwd); T=$(mktemp -d); (
+       set -e; cd "$T"
+       npm pack "@dpesch/mantisbt-mcp-server@$V" --silent
+       want=$(npm view "@dpesch/mantisbt-mcp-server@$V" dist.integrity)
+       have="sha512-$(openssl dgst -sha512 -binary ./*.tgz | openssl base64 -A)"
+       [ -n "$want" ] && [ "$want" = "$have" ] || { echo "HASH MISMATCH"; exit 1; }
+       tar -xzf ./*.tgz
+       for f in bundle.mjs build-info.json THIRD-PARTY-LICENSES.txt; do
+         cp "package/dist/$f" "$REPO/server/$f"; cmp "package/dist/$f" "$REPO/server/$f"
+       done
+       echo "server/ updated to $V"
+     )
+     ```
+     On a mismatch or a missing file, stop and tell the user. Copy the files unchanged; never edit them.
+  2. Leave `.mcp.json` alone: it starts `node ${CLAUDE_PLUGIN_ROOT}/server/bundle.mjs` and names no version. Don't add a `package.json` or lockfile to the plugin root.
+- In every release, smoke-test the bundle from a copy of `server/` outside this repo, so that no `node_modules` in a parent folder can hide a missing dependency. This must print the bundled version without `-dev`:
   ```bash
-  { jq -r '.mcpServers.mantisbt.args[1] | sub(".*@"; "")' .mcp.json; jq -r '.dependencies["@dpesch/mantisbt-mcp-server"]' package.json; jq -r '.packages[""].dependencies["@dpesch/mantisbt-mcp-server"], .packages["node_modules/@dpesch/mantisbt-mcp-server"].version' package-lock.json; } | sort -u
+  T=$(mktemp -d); cp server/* "$T"; (cd "$T" && MANTIS_BASE_URL=https://example.invalid/api/rest MANTIS_API_KEY=dummy node bundle.mjs </dev/null 2>&1 | grep running)
+  ```
+- In every release, check that the plugin version matches the bundled server — this must print a single line:
+  ```bash
+  { jq -r .version server/build-info.json; jq -r '.version | sub("\\+.*"; "")' .claude-plugin/plugin.json; } | sort -u
   ```
 - `CHANGELOG.md`: prepend a new `## [<version>] - <today's date>` section — the `<version>` here **must be the exact string without the leading `v`** (e.g. `## [1.11.0+ci.3] - 2026-07-05`, not `## [1.11.0]`), because `.gitea/workflows/ci.yml` and `.github/workflows/release.yml` both extract release notes by literally matching `## [<tag-without-v>]`; a mismatch means an empty release body. Content: Keep a Changelog style (`### Added` / `### Changed` / `### Fixed` / `### Removed`), summarizing what actually changed since the last tag (`git log <last-tag>..HEAD --oneline`). For a `+ci.N` release, briefly note it's a non-MCP-triggered release so the CHANGELOG stays self-explanatory (a one-line note above the bullets is enough, no fixed wording required).
 

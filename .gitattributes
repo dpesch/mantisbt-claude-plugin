@@ -1,0 +1,2 @@
+# The bundled MCP server must stay byte-identical to the published npm package.
+server/* -text

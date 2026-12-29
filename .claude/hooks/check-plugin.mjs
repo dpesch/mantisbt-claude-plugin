@@ -9,7 +9,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-const RELEVANT = /^(\.claude-plugin\/|agents\/|skills\/|hooks\/|\.mcp\.json$|package(-lock)?\.json$)/;
+const RELEVANT = /^(\.claude-plugin\/|agents\/|skills\/|hooks\/|server\/|\.mcp\.json$)/;
 const UNSCOPED = /mcp__mantisbt__\w+/g;
 
 let input = {};

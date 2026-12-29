@@ -1,6 +1,6 @@
 # Privacy Policy — MantisBT Integration (Claude Code Plugin)
 
-This plugin has no backend or infrastructure of its own. It configures Claude Code to launch the [MantisBT MCP Server](https://codeberg.org/dpesch/mantisbt-mcp-server) (`@dpesch/mantisbt-mcp-server`) locally, as a subprocess on your own machine, and connects it directly to the MantisBT instance you specify.
+This plugin has no backend or infrastructure of its own. It configures Claude Code to launch the [MantisBT MCP Server](https://codeberg.org/dpesch/mantisbt-mcp-server) (`@dpesch/mantisbt-mcp-server`, included in the plugin) locally, as a subprocess on your own machine, and connects it directly to the MantisBT instance you specify.
 
 ## What data this plugin handles
 

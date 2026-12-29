@@ -8,7 +8,7 @@ Ein [Claude Code](https://claude.com/product/claude-code)-Plugin, das den [Manti
 
 ## Inhalt
 
-- **MCP-Server** – startet `@dpesch/mantisbt-mcp-server` in einer fest gepinnten Version (per `npx`) und verbindet sich mit der REST-API deiner MantisBT-Instanz
+- **MCP-Server** – startet `@dpesch/mantisbt-mcp-server`, der als einzelne Datei im Plugin enthalten ist (`server/bundle.mjs`, unverändert aus dem npm-Paket), und verbindet sich mit der REST-API deiner MantisBT-Instanz
 - **Skills**
   - `/mantisbt:research` – Recherche zu Issues, Bugs und Projekt-Historie (nur lesend)
   - `/mantisbt:create` – geführtes Anlegen eines neuen Tickets (Bug, Feature, Task)
@@ -21,7 +21,7 @@ Ein [Claude Code](https://claude.com/product/claude-code)-Plugin, das den [Manti
 
 - Eine MantisBT-Instanz mit aktivierter REST-API
 - Ein MantisBT-API-Token (**MantisBT → Profile → API Tokens**)
-- Node.js 22 oder neuer mit `npm` auf dem Rechner, auf dem Claude Code läuft (`npx` lädt den MCP-Server beim ersten Start und nach einem Versionswechsel herunter und braucht dafür Internetzugang; ältere Node.js-Versionen sind End-of-Life und werden vom MCP-Server nicht mehr getestet)
+- Node.js 22 oder neuer auf dem Rechner, auf dem Claude Code läuft (`npm` ist nicht nötig, und der Start des MCP-Servers lädt nichts herunter; ältere Node.js-Versionen sind End-of-Life und werden vom MCP-Server nicht mehr getestet)
 
 ## Installation
 
@@ -64,7 +64,7 @@ Der MCP-Server erkennt die `index.php`-Endung und leitet alle Anfragen darüber 
 
 ## Semantische Suche: mit dem eigenständigen MCP-Server
 
-Das Plugin startet den [MantisBT-MCP-Server](https://codeberg.org/dpesch/mantisbt-mcp-server) ohne seine optionale semantische Suche. Sie versteht, was eine Anfrage meint, statt nur Wörter zu vergleichen (»Login schlägt nach Passwort-Reset fehl« findet auch Tickets zu Sonderfällen der Anmeldung). Sie läuft mit einem lokalen Embedding-Modell vollständig offline und braucht keinen API-Key. Dafür braucht sie aber das Paket `@huggingface/transformers`, das ONNX Runtime mitbringt. Das Plugin startet den Server per `npx` nur mit dem Serverpaket selbst, deshalb lässt sich dieses Paket hier nicht ergänzen. Ohne semantische Suche sucht `/mantisbt:research` stattdessen mit den Filtern von `list_issues`.
+Das Plugin startet den [MantisBT-MCP-Server](https://codeberg.org/dpesch/mantisbt-mcp-server) ohne seine optionale semantische Suche. Sie versteht, was eine Anfrage meint, statt nur Wörter zu vergleichen (»Login schlägt nach Passwort-Reset fehl« findet auch Tickets zu Sonderfällen der Anmeldung). Sie läuft mit einem lokalen Embedding-Modell vollständig offline und braucht keinen API-Key. Dafür braucht sie aber das Paket `@huggingface/transformers`, das ONNX Runtime mitbringt. Dieses Paket ist in der mitgelieferten Serverdatei nicht enthalten. Ohne semantische Suche sucht `/mantisbt:research` stattdessen mit den Filtern von `list_issues`.
 
 Wer die semantische Suche nutzen will, setzt den MCP-Server statt des Plugins direkt ein. Es ist derselbe Server mit allen Tools dieses Plugins, dazu semantische Suche, ein HTTP-Modus mit eigenen API-Keys pro Person und ein Docker-Image. Die Konfiguration mit `@huggingface/transformers` und `MANTIS_SEARCH_ENABLED=true` steht im [README des Servers](https://codeberg.org/dpesch/mantisbt-mcp-server#semantic-search-optional). Danach das Plugin ausschalten (`/plugin` → **Installed**), damit nicht zwei MantisBT-Server nebeneinander laufen. `/mantisbt:setup` führt durch den Wechsel.
 
@@ -92,7 +92,7 @@ Du kannst dein Anliegen auch einfach in natürlicher Sprache formulieren (»zeig
 
 ## Versionierung
 
-Die Plugin-Version (`.claude-plugin/plugin.json`) folgt der in `package.json` gepinnten Version des MantisBT-MCP-Servers – Plugin v1.18.2 bringt MCP-Server v1.18.2 mit. Releases, die den Pin nicht ändern, tragen stattdessen ein Build-Metadaten-Suffix (z.B. `1.18.2+ci.1`). Die vollständigen Regeln und der Release-Prozess sind in [DEVELOPMENT.md](DEVELOPMENT.md#versioning) beschrieben (auf Englisch).
+Die Plugin-Version (`.claude-plugin/plugin.json`) folgt der Version des enthaltenen MantisBT-MCP-Servers (`server/build-info.json`) – Plugin v1.18.2 bringt MCP-Server v1.18.2 mit. Releases, die die Serverversion nicht ändern, tragen stattdessen ein Build-Metadaten-Suffix (z.B. `1.18.2+ci.1`). Die vollständigen Regeln und der Release-Prozess sind in [DEVELOPMENT.md](DEVELOPMENT.md#versioning) beschrieben (auf Englisch).
 
 ## Datenschutz
 

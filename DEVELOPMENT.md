@@ -4,7 +4,7 @@
 
 A **Claude Code plugin** that integrates the [MantisBT MCP Server](https://github.com/dpesch/mantisbt-mcp-server) into Claude Code. It bundles:
 
-- An MCP server configuration that launches `@dpesch/mantisbt-mcp-server` through `npx` at a pinned version
+- The MCP server `@dpesch/mantisbt-mcp-server` as a single bundled file (`server/bundle.mjs`) and the configuration that launches it with `node`
 - Four user-invokable skills: `/mantisbt:research`, `/mantisbt:create`, `/mantisbt:sync`, `/mantisbt:setup`
 - A read-only sub-agent: `mantis-researcher`
 
@@ -14,10 +14,11 @@ The plugin prompts users for their MantisBT URL and API key at enable time (`use
 
 ## Tech stack
 
-- Pure **Markdown + JSON** — no build step; the only dependency is the MCP server itself
+- Pure **Markdown + JSON** plus the bundled MCP server — no build step and no dependencies to install
 - Plugin manifest: `.claude-plugin/plugin.json`
-- MCP server pin: the exact version of `@dpesch/mantisbt-mcp-server`, in three places that must match: `.mcp.json` (what actually starts), `package.json` and `package-lock.json` (what the plugin directory checks). The directory accepts a server from npm only as `npx -y <package>@<version>` without further `npx` options, and recommends the lockfile next to it; a path into `node_modules` is refused (#9104). See the [pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist.md#pin-the-packages-a-plugin-installs).
-- The lockfile does not decide which dependency versions run. Claude Code installs it into the plugin's cached copy (`--ignore-scripts`, 60-second limit), but starts the server in the user's working directory, where `npx` resolves the package into its own cache. Only the server version itself is pinned there; its dependencies follow the ranges in the server's `package.json`.
+- MCP server: `server/` holds `bundle.mjs`, `build-info.json` and `THIRD-PARTY-LICENSES.txt`, copied unchanged from `dist/` of the published npm package. `server/build-info.json` is the only place that names the server version; the server reads its own version from there, so it must stay next to the bundle. Never edit these files by hand — the `/release` skill replaces them. `.gitattributes` turns off line-ending conversion for `server/`, so the files stay byte-identical to the npm package.
+- Why a bundle and not `npx` or `node_modules` (#9104): `npx` runs in the user's working directory and prefers a package of the same name in that project's `node_modules`, so a foreign project could slip in its own code; it also ignores the plugin's lockfile. The plugin directory refuses a path into `node_modules`. The bundle is started by its absolute path and contains all required dependencies. The directory checks it like any other file; above 256 KiB it is held for a reviewer. See the [pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist.md).
+- Keep `package.json` and `package-lock.json` out of the plugin root: Claude Code would install the packages of a lockfile there when a user installs the plugin.
 - Skills: `skills/<name>/SKILL.md`
 - Agents: `agents/<name>.md`
 
@@ -31,21 +32,21 @@ claude plugin validate . --strict # Treat warnings as errors (use before release
 claude --plugin-dir .             # Test plugin locally in the current directory
 ```
 
-No install step is needed: `npx` downloads the MCP server on the first start (a few seconds) and takes it from its cache afterwards. The plugin's MCP server only starts once `base_url` and `api_key` have values — for a quick smoke test without touching your settings:
+No install step is needed, and starting the server downloads nothing. The plugin's MCP server only starts once `base_url` and `api_key` have values — for a quick smoke test without touching your settings:
 
 ```bash
 claude --plugin-dir . --settings '{"pluginConfigs":{"mantisbt@inline":{"options":{"base_url":"https://example.invalid/api/rest","api_key":"dummy"}}}}'
 ```
 
-With dummy values, `get_version` still reports the MCP server version; calls that reach MantisBT fail with `fetch failed`. Plugin tools are named `mcp__plugin_mantisbt_mantisbt__<tool>` and the agent `mantisbt:mantis-researcher` — reference tools by that full name in an agent's `tools` list.
+With dummy values, `get_version` still reports the MCP server version; calls that reach MantisBT fail with `MantisBT could not be reached: the host name could not be resolved (ENOTFOUND)`. Plugin tools are named `mcp__plugin_mantisbt_mantisbt__<tool>` and the agent `mantisbt:mantis-researcher` — reference tools by that full name in an agent's `tools` list.
 
-**Don't approve `.mcp.json` as a project MCP server in this repo.** When a session starts here, Claude Code offers the repo's `.mcp.json` as a project server. Declining is right: that file is the *plugin's* server config, and outside a plugin context `${user_config.base_url}` and `${user_config.api_key}` are not substituted, so every MantisBT call fails with `Invalid URL`. Worse, a project server named `mantisbt` takes precedence over a user-scope server of the same name, so it silently replaces a globally configured MantisBT server for the whole session. You can tell by `get_version` (or `get_mcp_version`) reporting the plugin's pinned version instead of the one you expect. To fix it, put `"disabledMcpjsonServers": ["mantisbt"]` into `.claude/settings.local.json` (remove it from `enabledMcpjsonServers` if listed there) and restart the session. Test the plugin's server only through `--plugin-dir` as shown above.
+**Don't approve `.mcp.json` as a project MCP server in this repo.** When a session starts here, Claude Code offers the repo's `.mcp.json` as a project server. Declining is right: that file is the *plugin's* server config, and outside a plugin context `${CLAUDE_PLUGIN_ROOT}` is not substituted, so `node` doesn't find the bundle and the server fails to connect. Worse, a project server named `mantisbt` takes precedence over a user-scope server of the same name, so it silently replaces a globally configured MantisBT server for the whole session. You can tell by `claude mcp list` showing `mantisbt` with a literal `${CLAUDE_PLUGIN_ROOT}` in its command. To fix it, put `"disabledMcpjsonServers": ["mantisbt"]` into `.claude/settings.local.json` (remove it from `enabledMcpjsonServers` if listed there) and restart the session. Test the plugin's server only through `--plugin-dir` as shown above.
 
 ---
 
 ## Versioning
 
-The plugin's base SemVer version **always mirrors the pinned MantisBT MCP server version** in `package.json` — there is no independent Patch/Minor/Major decision for the plugin itself. The only thing that determines the version is: *does this release change the MCP pin?*
+The plugin's base SemVer version **always mirrors the bundled MantisBT MCP server version** in `server/build-info.json` (called the "MCP pin" below) — there is no independent Patch/Minor/Major decision for the plugin itself. The only thing that determines the version is: *does this release change the MCP pin?*
 
 - **The MCP pin changes to `X.Y.Z`** → the release is the plain tag `vX.Y.Z`. This holds regardless of what else shipped in the same release — new skills, doc fixes, even a breaking change to the plugin itself. There's no separate Major/Minor path; the MCP version *is* the plugin version.
 - **The MCP pin does not change** → *any* other change (new/removed/renamed skill or agent, `userConfig` change, doc/CI housekeeping, cosmetic wording, anything) is a **build-metadata release**: `<current-pin>+ci.<N>`, e.g. `1.11.0+ci.3`. `<N>` increments per such release since the last time the MCP pin changed, and resets to `1` the next time the pin changes.
@@ -75,4 +76,4 @@ Note: a git tag only triggers the GitHub workflow if the workflow file already e
 
 ## Relationship to mantisbt-mcp-server
 
-This plugin **consumes** the MCP server as an npm package — it does not contain its source code. If the MCP server adds or renames tools, update the skill descriptions here to reflect the new capabilities.
+This plugin **ships** the MCP server as the bundled file from its npm package. The source code lives in the server's own repository, where the bundle is built and published (the npm package carries a provenance attestation naming commit and workflow). Changes to the server belong there, not into `server/`. If the MCP server adds or renames tools, update the skill descriptions here to reflect the new capabilities.

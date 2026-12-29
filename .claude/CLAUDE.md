@@ -4,7 +4,7 @@
 
 ## Tech-Stack
 
-Claude-Code-Plugin aus reinem Markdown und JSON, ohne Build-Schritt. Der MCP-Server `@dpesch/mantisbt-mcp-server` startet per `npx` aus `.mcp.json`. Seine Version steht dort sowie in `package.json` und `package-lock.json` und muss überall gleich sein.
+Claude-Code-Plugin aus Markdown und JSON, ohne Build-Schritt. Der MCP-Server `@dpesch/mantisbt-mcp-server` liegt als gebündelte Datei in `server/` und startet per `node` aus `.mcp.json`. Seine Version steht in `server/build-info.json`. Die Dateien in `server/` stammen unverändert aus dem npm-Paket: nie von Hand bearbeiten, nur über den `/release`-Skill austauschen.
 
 ## Mantis
 
@@ -18,4 +18,4 @@ claude plugin validate . --strict # vor jedem Release
 claude --plugin-dir .             # Plugin lokal testen
 ```
 
-Nach jedem `Edit`/`Write` an Plugin-Dateien (`.claude-plugin/`, `agents/`, `skills/`, `hooks/`, `.mcp.json`, `package*.json`) prüft `.claude/hooks/check-plugin.mjs`, ob MCP-Tool-Namen ohne Plugin-Präfix (`mcp__mantisbt__…`) in Agents oder Skills stehen und ob `claude plugin validate . --strict` durchläuft. Meldet der Hook etwas, vor dem Weiterarbeiten beheben.
+Nach jedem `Edit`/`Write` an Plugin-Dateien (`.claude-plugin/`, `agents/`, `skills/`, `hooks/`, `server/`, `.mcp.json`) prüft `.claude/hooks/check-plugin.mjs`, ob MCP-Tool-Namen ohne Plugin-Präfix (`mcp__mantisbt__…`) in Agents oder Skills stehen und ob `claude plugin validate . --strict` durchläuft. Meldet der Hook etwas, vor dem Weiterarbeiten beheben.
